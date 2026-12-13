@@ -537,7 +537,7 @@
     <div class="sheet-card" role="dialog" aria-modal="true" aria-label="使用日志">
       <div class="sheet-h"><b>使用日志</b><button class="sheet-x" id="logX" aria-label="关闭">×</button></div>
       <div class="log-wrap" id="logBody"></div>
-      <div class="sheet-foot">公告来自管理员后台，版本记录随安装包更新</div>
+      <div class="sheet-foot">版本记录随安装包更新</div>
     </div>
   </div>
 
@@ -1212,7 +1212,7 @@
       var as = (h.announcements || []).slice().sort(function(a, b){
         return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
       });
-      if (!as.length) out += '<div class="log-item"><b>还没有发布过公告</b><i>管理员发布后会出现在这里</i></div>';
+      if (!as.length) out += '<div class="log-item"><b>暂无公告</b><i>有通知会出现在这里</i></div>';
       as.forEach(function(a){
         out += '<div class="log-item"><b>' + esc(a.title || '（无标题）') + '</b><i>' + esc(a.createdAt || '') + '</i>' +
                (a.body ? '<p>' + esc(a.body) + '</p>' : '') + '</div>';
