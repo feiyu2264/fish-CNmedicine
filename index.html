@@ -573,7 +573,9 @@
 
   function openDetail(no, via, seq){
     via = via || 'push';
-    if (seq && seq.length) navSeq = seq;
+    if (seq && seq.length) navSeq = seq.slice();
+    else if (listSeq.indexOf(no) > -1) navSeq = listSeq.slice();
+    else if (navSeq.indexOf(no) < 0) navSeq = HERBS.map(function(x){ return x.no; });
     navPos = navSeq.indexOf(no);
     var h = HERBS[no];
     var path = '第' + cn(h.chno) + '章 · ' + (h.chapter || '') + ' · ' + (h.section || '');
@@ -740,7 +742,7 @@
     state.chapter = b.dataset.ch; renderRail(); render(); window.scrollTo({top:0, behavior:'smooth'});
   });
   el('list').addEventListener('click', function(e){
-    var b = e.target.closest('.herb'); if (!b) return; openDetail(+b.dataset.i);
+    var b = e.target.closest('.herb'); if (!b) return; openDetail(+b.dataset.i, 'push', listSeq);
   });
   function gotoSeq(dir){
     if (!navSeq || navSeq.length < 2) return;
