@@ -1,10 +1,10 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7",
+  "versionCode": 9,
+  "versionName": "1.7.1",
   "url": "https://feiyu2264.github.io/fish-CNmedicine/apk/zhongyao-latest.apk",
   "notes": [
-    "新增：设置里可以填管理端的对接地址，电脑开着管理端、手机同 Wi-Fi 就能上报安装量和反馈",
-    "新增：安卓端允许明文 HTTP，局域网直连不用再配 HTTPS",
-    "优化：底部按钮尺寸和设置面板间距"
+    "移除：管理端对接、安装上报和在线反馈通道，回到纯静态离线版",
+    "新增：反馈入口改为复制内容直接发给作者",
+    "优化：设置面板更简洁，去掉未配置的通道信息"
   ]
 }
