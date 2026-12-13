@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "1.3",
+  "versionCode": 5,
+  "versionName": "1.4",
   "url": "https://feiyu2264.github.io/fish-CNmedicine/apk/zhongyao-latest.apk",
-  "notes": "新增「定位」分区：要药/常用药/首选药/圣药等 106 条，按种类筛选。"
+  "notes": "新增：每天首次打开自动检查更新，发现新版弹窗提示；\n新增：弹窗里列出本次更新内容，可立即更新或暂不更新；\n优化：定位分区的种类筛选与翻页联动。"
 }

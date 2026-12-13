@@ -26,8 +26,8 @@ import java.net.URL;
  */
 public class AppBridge {
 
-    static final int VERSION_CODE = 4;
-    static final String VERSION_NAME = "1.3";
+    static final int VERSION_CODE = 5;
+    static final String VERSION_NAME = "1.4";
     static final String VERSION_URL =
             "https://feiyu2264.github.io/fish-CNmedicine/apk/version.json";
 
@@ -93,6 +93,7 @@ public class AppBridge {
                 result = "{\"versionCode\":" + o.optInt("versionCode", 0)
                         + ",\"versionName\":" + JSONObject.quote(o.optString("versionName", ""))
                         + ",\"url\":" + JSONObject.quote(o.optString("url", ""))
+                        + ",\"notes\":" + JSONObject.quote(o.optString("notes", ""))
                         + ",\"current\":" + VERSION_CODE + "}";
             } catch (Exception e) {
                 result = "{\"error\":" + JSONObject.quote(String.valueOf(e.getMessage())) + "}";
