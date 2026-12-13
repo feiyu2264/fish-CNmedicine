@@ -481,7 +481,8 @@
     if (dist) { renderDist(); } else { renderList(); }
   }
 
-  function openDetail(no){
+  function openDetail(no, via){
+    via = via || 'push';
     var h = HERBS[no];
     var path = '第' + cn(h.chno) + '章 · ' + (h.chapter || '') + ' · ' + (h.section || '');
     var html = '<div class="d-hero"><div class="d-name"><h2>' + esc(h.name) + '</h2>' +
@@ -520,12 +521,45 @@
     el('detail').classList.add('open');
     document.body.classList.add('detail-open');
     el('scrim').classList.add('open');
+    notifyNative(true);
+    // 进详情记一条历史，这样系统返回手势 / 浏览器后退是「回到上一页」而不是「退出」
+    var hash = '#' + no;
+    if (via === 'replace'){
+      if (location.hash !== hash) history.replaceState({ herb: no, own: false }, '', hash);
+    } else if (via !== 'none' && location.hash !== hash){
+      history.pushState({ herb: no, own: true }, '', hash);
+    }
   }
-  function closeDetail(){
+  function hideDetail(){
     el('detail').classList.remove('open');
     el('scrim').classList.remove('open');
     document.body.classList.remove('detail-open');
+    notifyNative(false);
   }
+  // 告诉安卓壳详情是否展开，返回键据此决定「收详情」还是「退应用」
+  function notifyNative(open){
+    try {
+      if (window.AppNative && window.AppNative.setOpen) window.AppNative.setOpen(open);
+    } catch (e) {}
+  }
+  function closeDetail(){
+    // 自己压进去的历史就退回去，保持历史栈干净
+    if (history.state && history.state.own){ history.back(); return; }
+    hideDetail();
+    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+  }
+  // 给安卓壳用：详情展开时接管返回键，返回 true 表示已处理
+  window.__appBack = function(){
+    if (!el('detail').classList.contains('open')) return false;
+    closeDetail();
+    return true;
+  };
+  window.__closeDetail = function(){ closeDetail(); };
+  window.addEventListener('popstate', function(){
+    var m = /^#(\d+)$/.exec(location.hash || '');
+    if (m && HERBS[+m[1]]) openDetail(+m[1], 'none');
+    else hideDetail();
+  });
 
   el('dsub').addEventListener('click', function(e){
     var b = e.target.closest('.ssel');
@@ -626,7 +660,7 @@
 
   // 支持 #12 直达某味药详情
   var m = /^#(\d+)$/.exec(location.hash || '');
-  if (m && HERBS[+m[1]]) openDetail(+m[1]);
+  if (m && HERBS[+m[1]]) openDetail(+m[1], 'replace');
 })();
 </script>
 </body>
