@@ -2,7 +2,12 @@
 
 手机端复习网页，内容取自《中药学（1）》十四五更新课件，未补充课件之外的药物和知识点。
 
-在线版：https://brewpage.app/public/T83a2RaSwm （也可以直接在 GitHub Pages 上开，仓库根目录就是站点）
+在线版
+
+- GitHub Pages（无第三方徽标）：https://feiyu2264.github.io/fish-CNmedicine/
+- 备用：https://brewpage.app/public/T83a2RaSwm
+
+更新方式：改完  后重新跑 ，把新的 index.html 覆盖仓库根目录这份，Pages 会自动重建。
 
 ## 内容
 
