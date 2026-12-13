@@ -43,6 +43,29 @@ def main():
     data = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
     tpl = open(os.path.join(BASE, 'site.template.html'), encoding='utf-8').read()
     html = tpl.replace('__DATA__', data)
+
+    # 配伍跳转：只有真正有内容的药才给索引（松子仁这种课件没展开的不跳）
+    name2i = {}
+    for h in herbs:
+        has = bool(h.get('effect')) or bool(h.get('apps')) or bool(h.get('ap'))
+        if not has:
+            continue
+        name2i[h['name']] = h['no']
+    for short, full in [('藿香', '广藿香'), ('禹白附', '白附子'), ('白芥子', '芥子'),
+                        ('麦门冬', '麦冬'), ('天门冬', '天冬'), ('罗布麻', '罗布麻叶'),
+                        ('神曲', '六神曲')]:
+        if short not in name2i and full in name2i:
+            name2i[short] = name2i[full]
+    html = html.replace('__NAME2I__', json.dumps(name2i, ensure_ascii=False, separators=(',', ':')))
+
+    # 日志页数据：版本更新 + 历史公告（随发包更新，App 里离线也能看）
+    hist_path = os.path.join(BASE, 'repo-data', 'history.json')
+    hist = {'versions': [], 'announcements': []}
+    if os.path.exists(hist_path):
+        hist = json.load(open(hist_path, encoding='utf-8'))
+    log_json = json.dumps(hist, ensure_ascii=False, separators=(',', ':'))
+    log_json = log_json.replace('</', '<' + chr(92) + '/')
+    html = html.replace('__LOCAL_LOG__', log_json)
     out_dir = os.path.join(BASE, 'site')
     os.makedirs(out_dir, exist_ok=True)
     out = os.path.join(out_dir, 'index.html')

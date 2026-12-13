@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.feiyu.zhongyao"
-    android:versionCode="5"
-    android:versionName="1.4">
+    android:versionCode="6"
+    android:versionName="1.5">
 
     <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34" />
 
-    <!-- 页面和数据都在 APK 里，只有「检查更新 / 下载新版」会联网 -->
+    <!-- 椤甸潰鍜屾暟鎹兘鍦?APK 閲岋紝鍙湁銆屾鏌ユ洿鏂?/ 涓嬭浇鏂扮増銆嶄細鑱旂綉 -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application

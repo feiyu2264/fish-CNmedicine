@@ -404,6 +404,31 @@
     opacity:0; pointer-events:none; transition:.22s; z-index:60; white-space:nowrap;
   }
   .toast.on{opacity:1; transform:translate(-50%,0)}
+
+  /* 配伍里的药名链接 */
+  .hl{color:var(--jade); border-bottom:1px dashed rgba(31,107,79,.45); font-weight:600; cursor:pointer; padding:0 1px}
+  .hl:active{background:rgba(31,107,79,.10); border-radius:3px}
+  /* 右下角固定反馈入口 */
+  .fab{position:fixed; right:16px; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); width:52px; height:52px;
+    border-radius:50%; border:0; background:var(--jade); color:#fff; box-shadow:0 8px 20px rgba(31,107,79,.30);
+    z-index:70; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .14s}
+  .fab:active{transform:scale(.94)}
+  .fb-ta{width:100%; box-sizing:border-box; height:116px; border:1px solid var(--line); border-radius:12px;
+    padding:10px 12px; font:inherit; color:var(--ink); background:#fff; resize:none; outline:none}
+  .fb-ta:focus{border-color:var(--jade)}
+  .fb-in{width:100%; box-sizing:border-box; height:40px; margin-top:8px; border:1px solid var(--line); border-radius:12px;
+    padding:0 12px; font:inherit; color:var(--ink); background:#fff; outline:none}
+  .fb-in:focus{border-color:var(--jade)}
+  .fb-st{min-height:18px; margin:8px 0 10px; font-size:12.5px; color:#8A8175; line-height:1.5}
+  .log-wrap{max-height:62vh; overflow:auto; -webkit-overflow-scrolling:touch}
+  .log-sec{margin-bottom:16px}
+  .log-sec h4{margin:0 0 6px; font-size:12px; color:#8A8175; font-weight:600; letter-spacing:.08em}
+  .log-item{padding:9px 0; border-bottom:1px dashed var(--line)}
+  .log-item:last-child{border-bottom:0}
+  .log-item b{display:block; font-size:13.5px; color:var(--ink)}
+  .log-item i{display:block; font-style:normal; font-size:11.5px; color:#A79D8C; margin-top:2px}
+  .log-item p{margin:5px 0 0; font-size:13px; line-height:1.62; color:#3F4A45; white-space:pre-wrap}
+  .anno-body{max-height:52vh; overflow:auto; font-size:14px; line-height:1.72; color:#3F4A45; white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -482,6 +507,45 @@
   </div>
 </div>
 
+  <!-- 右下角固定反馈入口 -->
+  <button class="fab" id="fab" aria-label="反馈">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4.3-1L3 20l1.2-4.2A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/>
+    </svg>
+  </button>
+
+  <!-- 反馈 -->
+  <div class="sheet" id="fbSheet" hidden>
+    <div class="sheet-mask" id="fbMask"></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-label="反馈">
+      <div class="sheet-h"><b>反馈</b><button class="sheet-x" id="fbX" aria-label="关闭">×</button></div>
+      <textarea class="fb-ta" id="fbText" placeholder="哪里不好用、哪里写错了，直接说"></textarea>
+      <input class="fb-in" id="fbContact" placeholder="联系方式（可选，方便回复）">
+      <div class="fb-st" id="fbStatus"></div>
+      <button class="btn-main" id="fbSend">提交</button>
+    </div>
+  </div>
+
+  <!-- 使用者日志 -->
+  <div class="sheet" id="logSheet" hidden>
+    <div class="sheet-mask" id="logMask"></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-label="使用日志">
+      <div class="sheet-h"><b>使用日志</b><button class="sheet-x" id="logX" aria-label="关闭">×</button></div>
+      <div class="log-wrap" id="logBody"></div>
+      <div class="sheet-foot">公告来自管理员后台，版本记录随安装包更新</div>
+    </div>
+  </div>
+
+  <!-- 一次性公告 -->
+  <div class="sheet" id="annoDlg" hidden>
+    <div class="sheet-mask" id="annoMask"></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-label="公告">
+      <div class="sheet-h"><b id="annoTitle">公告</b><button class="sheet-x" id="annoX" aria-label="关闭">×</button></div>
+      <div class="anno-body" id="annoBody"></div>
+      <button class="btn-main" id="annoOk" style="margin-top:14px">知道了</button>
+    </div>
+  </div>
+
 <div class="sheet" id="sheet" hidden>
   <div class="sheet-mask" id="sheetMask"></div>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-label="设置">
@@ -491,6 +555,10 @@
     <div class="upd" id="updBox">检查一下有没有新版本</div>
     <button class="btn-main" id="updBtn" hidden>检查更新</button>
     <a class="btn-main" id="dlBtn" href="#" hidden>下载安卓版</a>
+    <button class="sheet-row" id="logBtn" style="width:100%;border:0;background:transparent;text-align:left;font:inherit;cursor:pointer">
+      <span>使用日志</span><b style="color:var(--jade)">历史公告 · 版本更新 ›</b>
+    </button>
+    <div class="sheet-row"><span>反馈通道</span><b id="fbBase" style="font-size:12.5px">未配置</b></div>
     <div class="sheet-foot">资料摘自《中药学（1）十四五更新课件》</div>
   </div>
 </div>
@@ -508,10 +576,21 @@
   function lkind(k){ return LK.indexOf(k) >= 0 ? k : '其他'; }
   function lgroup(k){ var v = lkind(k); return (v === '专药' || v === '主药') ? '其他' : v; }
   var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all', lk:'all' };
-  var APP_VER = '1.4', APP_CODE = 5;
+  var APP_VER = '1.5', APP_CODE = 6;
   var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
   var APK_URL = DL_BASE + 'zhongyao-latest.apk';  // 固定文件名，更新时覆盖同名文件即可
   var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
+  var NAME2I = __NAME2I__;                       // 药名 -> 下标（只含有内容的药）
+  var LOCAL_LOG = __LOCAL_LOG__;                 // 版本更新 + 历史公告（构建时注入）
+  var GH_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/data/';
+  var ANNO_URL = GH_BASE + 'announcements.json';
+  var HIST_URL = GH_BASE + 'history.json';
+  var API_BASE = '';                             // 将来填管理端公网地址，例如 http://你的域名:8787
+  function apiBase(){
+    var v = '';
+    try { v = localStorage.getItem('zy.api') || ''; } catch(e){}
+    return (v || API_BASE || '').replace(/\/+$/, '');
+  }
   var navSeq = [], navPos = -1, listSeq = [];
 
   var el = function(id){ return document.getElementById(id); };
@@ -742,7 +821,7 @@
         html += '<div class="appx"><div class="i">' + (i+1) + '</div><div class="c">' +
           '<div class="a-t">' + esc(a.t) + '</div>' +
           (a.k ? '<div class="a-k">' + esc(a.k) + '</div>' : '') +
-          (a.p ? '<div class="a-p">配伍 · ' + esc(a.p) + '</div>' : '') +
+          (a.p ? '<div class="a-p">配伍 · ' + linkifyPairs(a.p) + '</div>' : '') +
           '</div></div>';
       });
       html += '</div>';
@@ -1059,6 +1138,189 @@
     Array.prototype.forEach.call(el('tabs').children, function(x){ x.classList.toggle('on', x.dataset.v === state.view); });
   }
   if (['all','要药','常用药','首选药','圣药','其他'].indexOf(sp.get('lk')) >= 0) state.lk = sp.get('lk');
+
+
+  // ================= 配伍药名 → 详情 =================
+  function linkifyPairs(text){
+    var s = String(text == null ? '' : text), out = '', i = 0;
+    while (i < s.length){
+      var hit = null;
+      for (var L = 5; L >= 2; L--){
+        var sub = s.substr(i, L);
+        if (sub.length === L && NAME2I[sub] !== undefined){ hit = sub; break; }
+      }
+      if (hit){
+        out += '<a class="hl" data-i="' + NAME2I[hit] + '">' + esc(hit) + '</a>';
+        i += hit.length;
+      } else {
+        out += esc(s.charAt(i)); i++;
+      }
+    }
+    return out;
+  }
+  el('dbody').addEventListener('click', function(e){
+    var a = e.target;
+    while (a && a !== this && !(a.tagName === 'A' && a.className === 'hl')) a = a.parentNode;
+    if (!a || a === this) return;
+    e.preventDefault();
+    var no = +a.getAttribute('data-i');
+    if (!isNaN(no) && HERBS[no]){ navSeq = listSeq.slice(); openDetail(no, 'swap'); }
+  });
+
+  // ================= 反馈 =================
+  (function(){
+    function openFb(o){
+      el('fbSheet').hidden = !o;
+      document.body.classList.toggle('sheet-open', o);
+      if (o){ el('fbStatus').textContent = ''; }
+    }
+    el('fab').addEventListener('click', function(){ openFb(true); });
+    el('fbMask').addEventListener('click', function(){ openFb(false); });
+    el('fbX').addEventListener('click', function(){ openFb(false); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') openFb(false); });
+
+    el('fbSend').addEventListener('click', function(){
+      var txt = el('fbText').value.trim();
+      var contact = el('fbContact').value.trim();
+      var st = el('fbStatus');
+      if (txt.length < 2){ st.textContent = '多写几个字吧'; return; }
+      var base = apiBase();
+      if (!base){
+        st.textContent = '反馈通道还没配置：内容已复制，可直接发给作者';
+        try { navigator.clipboard.writeText(txt + (contact ? '  联系方式：' + contact : '')); } catch(e){}
+        return;
+      }
+      st.textContent = '提交中…';
+      var body = JSON.stringify({ content: txt, contact: contact, ver: APP_VER,
+        device: (navigator.userAgent || '').slice(0, 90) });
+      fetch(base + '/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if (j && j.ok){
+            st.textContent = '提交成功，谢谢';
+            el('fbText').value = ''; el('fbContact').value = '';
+            setTimeout(function(){ openFb(false); }, 900);
+          } else {
+            throw new Error((j && j.error) || '提交失败');
+          }
+        })
+        .catch(function(err){
+          st.textContent = '没发出去（' + err.message + '），内容已复制，可直接发给作者';
+          try { navigator.clipboard.writeText(txt + (contact ? '  联系方式：' + contact : '')); } catch(e){}
+        });
+    });
+  })();
+
+  // ================= 使用日志 =================
+  (function(){
+    function loadHist(){
+      var h = LOCAL_LOG || { versions: [], announcements: [] };
+      try {
+        var c = localStorage.getItem('zy.log');
+        if (c){
+          var j = JSON.parse(c);
+          if (j && j.versions && j.versions.length) h = j;
+        }
+      } catch(e){}
+      return h;
+    }
+    function renderLog(){
+      var h = loadHist();
+      var out = '';
+      out += '<div class="log-sec"><h4>历史公告</h4>';
+      var as = (h.announcements || []).slice().sort(function(a, b){
+        return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+      });
+      if (!as.length) out += '<div class="log-item"><b>还没有发布过公告</b><i>管理员发布后会出现在这里</i></div>';
+      as.forEach(function(a){
+        out += '<div class="log-item"><b>' + esc(a.title || '（无标题）') + '</b><i>' + esc(a.createdAt || '') + '</i>' +
+               (a.body ? '<p>' + esc(a.body) + '</p>' : '') + '</div>';
+      });
+      out += '</div><div class="log-sec"><h4>版本更新</h4>';
+      (h.versions || []).forEach(function(v){
+        var notes = (v.notes || []).map(function(t){ return '· ' + t; }).join(String.fromCharCode(10));
+        out += '<div class="log-item"><b>v' + esc(v.versionName) + '</b><i>' + esc(v.date || '') +
+               (v.versionCode ? ' · 构建 ' + esc(v.versionCode) : '') + '</i>' +
+               (notes ? '<p>' + esc(notes) + '</p>' : '') + '</div>';
+      });
+      out += '</div>';
+      el('logBody').innerHTML = out;
+    }
+    function openLog(o){
+      el('logSheet').hidden = !o;
+      document.body.classList.toggle('sheet-open', o);
+      if (o) renderLog();
+    }
+    el('logBtn').addEventListener('click', function(){
+      el('sheet').hidden = true;                      // 先收起设置，避免两层面板叠着
+      openLog(true);
+    });
+    el('logMask').addEventListener('click', function(){ openLog(false); });
+    el('logX').addEventListener('click', function(){ openLog(false); });
+    el('fbBase').textContent = apiBase() || '未配置';
+    window.__openLog = openLog;
+
+    // 顺手把仓库里的 history.json 拉下来缓存（离线也能看旧数据）
+    fetch(HIST_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (j && j.versions){ try { localStorage.setItem('zy.log', JSON.stringify(j)); } catch(e){} } })
+      .catch(function(){});
+  })();
+
+  // ================= 一次性公告 =================
+  (function(){
+    function seen(){
+      try { return JSON.parse(localStorage.getItem('zy.anno.seen') || '[]') || []; } catch(e){ return []; }
+    }
+    function markSeen(id){
+      var s = seen(); if (s.indexOf(id) < 0){ s.push(id); try { localStorage.setItem('zy.anno.seen', JSON.stringify(s)); } catch(e){} }
+    }
+    function openAnno(o){
+      el('annoDlg').hidden = !o;
+      document.body.classList.toggle('sheet-open', o);
+    }
+    var cur = null;
+    function show(a){
+      cur = a;
+      el('annoTitle').textContent = a.title || '公告';
+      el('annoBody').textContent = a.body || '';
+      openAnno(true);
+    }
+    el('annoOk').addEventListener('click', function(){ if (cur) markSeen(cur.id); openAnno(false); });
+    el('annoX').addEventListener('click', function(){ if (cur) markSeen(cur.id); openAnno(false); });
+    el('annoMask').addEventListener('click', function(){ if (cur) markSeen(cur.id); openAnno(false); });
+
+    fetch(ANNO_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        var items = (j && (j.items || j.announcements)) || [];
+        if (!items.length) return;
+        var s = seen();
+        var fresh = items.filter(function(a){ return a && a.id && s.indexOf(a.id) < 0; });
+        if (fresh.length){
+          fresh.sort(function(a, b){ return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
+          setTimeout(function(){ show(fresh[0]); }, 900);
+        }
+      })
+      .catch(function(){});
+  })();
+
+  // ================= 安装上报（有接收端时） =================
+  (function(){
+    var base = apiBase();
+    if (!base) return;
+    var today = (function(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); })();
+    try { if (localStorage.getItem('zy.ping.day') === today) return; } catch(e){}
+    var iid = '';
+    try { iid = localStorage.getItem('zy.iid') || ''; } catch(e){}
+    if (!iid){
+      iid = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      try { localStorage.setItem('zy.iid', iid); } catch(e){}
+    }
+    fetch(base + '/api/ping?iid=' + encodeURIComponent(iid) + '&v=' + encodeURIComponent(APP_VER), { cache: 'no-store' })
+      .then(function(){ try { localStorage.setItem('zy.ping.day', today); } catch(e){} })
+      .catch(function(){});
+  })();
 
   renderLevels(); renderRail(); render(); syncHead();
 
