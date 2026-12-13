@@ -14,14 +14,6 @@
 - 详情页：定位、功效、应用（要点 + 配伍）、用法用量、使用注意，左右滑动换药
 - App：右上角齿轮里显示版本号，可检查更新并自动下载安装
 
-## 版本与更新
-
-当前版本 **1.1**（versionCode 2）。网页版自带「下载 App」按钮，App 里右上角齿轮能看到版本号并点「检查更新」：
-先读 `apk/version.json`（走 GitHub Pages，带时间戳防缓存），版本比当前高就下载安装包并拉起系统安装器。
-
-发新版只要三步：改 `android/app/build.gradle` 里的 `versionName/versionCode`（在 `build_android.py` 顶部常量里）→ 重打 APK
-→ 把 `apk/zhongyao-review-<新版本>.apk` 和 `apk/version.json` 一起推到 main。Pages 部署完成后 App 就能检测到。
-
 ## 目录
 
 ```
