@@ -1,6 +1,6 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2",
+  "versionCode": 4,
+  "versionName": "1.3",
   "url": "https://feiyu2264.github.io/fish-CNmedicine/apk/zhongyao-latest.apk",
-  "notes": "向左滑切换下一味、翻页改为平移；标题「中药学」。"
+  "notes": "新增「定位」分区：要药/常用药/首选药/圣药等 106 条，按种类筛选。"
 }

@@ -152,6 +152,33 @@
   .hlink:active{transform:scale(.94)}
   .hlink:focus-visible{outline:2px solid var(--green); outline-offset:2px}
 
+  /* ---------- 定位 ---------- */
+  .lk{
+    display:inline-block; padding:1px 7px; border-radius:999px;
+    font-size:11px; font-weight:600; letter-spacing:.02em;
+  }
+  .lk-要药{background:#E8F0E9; color:#3C6650}
+  .lk-常用药{background:#EEF0F6; color:#4A5580}
+  .lk-首选药{background:#FBEAE6; color:#9C4A33}
+  .lk-圣药{background:#F7EEDC; color:#8A6234}
+  .lk-其他{background:#F1EFE9; color:#6E675C}
+  .lsec-h{
+    display:flex; align-items:baseline; gap:8px;
+    font-size:12.5px; font-weight:700; color:var(--green);
+    letter-spacing:.04em; margin:16px 2px 9px;
+  }
+  .lsec-h:first-child{margin-top:4px}
+  .lsec-h em{font-style:normal; font-weight:500; color:var(--ink-3); font-size:11.5px}
+  .lrow{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:11px 12px 10px; margin-bottom:9px;
+    box-shadow:0 1px 2px rgba(60,45,20,.04);
+    animation:rise .38s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .lq{font-size:15px; line-height:1.68; color:#2E2A24; letter-spacing:.01em}
+  .lfoot{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:9px}
+  .lpath{font-size:11.5px; color:var(--ink-3)}
+
   /* ---------- chapter rail ---------- */
   .rail{
     position:sticky; top:var(--head-h,132px); z-index:15;
@@ -382,11 +409,20 @@
     <div class="tabs" id="tabs">
       <button class="tab on" data-v="list">按分类</button>
       <button class="tab" data-v="dist">区分</button>
+      <button class="tab" data-v="loc">定位</button>
     </div>
     <div class="subsel" id="dsub" hidden>
       <button class="ssel on" data-dk="all">全部</button>
       <button class="ssel" data-dk="diff">鉴别用药</button>
       <button class="ssel" data-dk="common">章末共性个性</button>
+    </div>
+    <div class="subsel" id="lsub" hidden>
+      <button class="ssel on" data-lk="all">全部</button>
+      <button class="ssel" data-lk="要药">要药</button>
+      <button class="ssel" data-lk="常用药">常用药</button>
+      <button class="ssel" data-lk="首选药">首选药</button>
+      <button class="ssel" data-lk="圣药">圣药</button>
+      <button class="ssel" data-lk="其他">专药·主药</button>
     </div>
     <div class="search" id="searchBox">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
@@ -398,6 +434,7 @@
   <div class="rail"><div class="rail-in" id="rail"></div></div>
   <main id="list"></main>
   <section class="dist" id="dlist" hidden></section>
+  <section class="dist" id="llist" hidden></section>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -435,8 +472,12 @@
   var HERBS = DATA.herbs, CHAPTERS = DATA.chapters, LEVELS = ['掌握','熟悉','了解'];
   var HERBS_BY_NO = {}; HERBS.forEach(function(h){ HERBS_BY_NO[h.name] = h.no; });
   var DIST = DATA.dist || [];
-  var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all' };
-  var APP_VER = '1.2', APP_CODE = 3;
+  var LOCS = DATA.locs || [];
+  var LK = ['要药','常用药','首选药','圣药','专药','主药'];
+  function lkind(k){ return LK.indexOf(k) >= 0 ? k : '其他'; }
+  function lgroup(k){ var v = lkind(k); return (v === '专药' || v === '主药') ? '其他' : v; }
+  var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all', lk:'all' };
+  var APP_VER = '1.3', APP_CODE = 4;
   var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
   var APK_URL = DL_BASE + 'zhongyao-latest.apk';  // 固定文件名，更新时覆盖同名文件即可
   var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
@@ -527,6 +568,64 @@
     el('dsub').hidden = state.view !== 'dist';
   }
 
+  function renderLsub(){
+    var c = { all: LOCS.length, '要药':0, '常用药':0, '首选药':0, '圣药':0, '其他':0 };
+    LOCS.forEach(function(x){ c[lgroup(x.k)]++; });
+    Array.prototype.forEach.call(el('lsub').children, function(b){
+      var k = b.dataset.lk, base = { all:'全部', '要药':'要药', '常用药':'常用药', '首选药':'首选药', '圣药':'圣药', '其他':'专药·主药' }[k];
+      b.innerHTML = base + '<b>' + c[k] + '</b>';
+      b.classList.toggle('on', state.lk === k);
+    });
+    el('lsub').hidden = state.view !== 'loc';
+  }
+
+  function locHit(x){
+    var h = HERBS[x.n];
+    if (!h) return false;
+    if (state.level !== '全部' && h.level !== state.level) return false;
+    if (state.q){
+      var q = state.q.toLowerCase();
+      var hay = (x.t + ' ' + h.name + ' ' + (h.effect || '') + ' ' + (h.chapter||'') + ' ' + (h.section||'')).toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  }
+
+  function renderLoc(){
+    var groups = [], seen = {}, rows = 0, herbs = {};
+    ['要药','常用药','首选药','圣药','其他'].forEach(function(k){
+      if (state.lk !== 'all' && state.lk !== k) return;
+      var hits = LOCS.filter(function(x){ return lgroup(x.k) === k && locHit(x); });
+      if (!hits.length) return;
+      groups.push({ k:k, hits:hits });
+      hits.forEach(function(x){ rows++; herbs[x.n] = 1; });
+    });
+    el('cnt').textContent = rows
+      ? rows + ' 条定位 · ' + Object.keys(herbs).length + ' 味'
+      : '没有符合条件的定位';
+    if (!groups.length){
+      el('llist').innerHTML = '<div class="empty"><b>无</b>换个关键词或等级试试</div>';
+      return;
+    }
+    var html = '', n = 0;
+    var dl = function(){ return Math.min(n++, 12) * 22; };
+    groups.forEach(function(g){
+      html += '<div class="lsec-h">' + esc(g.k) + '<em>' + g.hits.length + ' 条</em></div>';
+      g.hits.forEach(function(x){
+        var h = HERBS[x.n];
+        var path = '第' + cn(h.chno) + '章 · ' + esc(h.chapter || '') + (h.section ? ' · ' + esc(h.section) : '');
+        html += '<article class="lrow" style="animation-delay:' + dl() + 'ms">' +
+          '<div class="lq">' + esc(x.t) + '</div>' +
+          '<div class="lfoot">' +
+            '<button class="hlink" data-i="' + h.no + '"><span>' + esc(h.name) + '</span><i>↗</i></button>' +
+            '<span class="badge ' + h.level + '">' + h.level + '</span>' +
+            '<span class="lpath">' + path + '</span>' +
+          '</div></article>';
+      });
+    });
+    el('llist').innerHTML = html;
+  }
+
   function renderDist(){
     var groups = [], shown = 0;
     DIST.forEach(function(g){
@@ -574,12 +673,15 @@
     el('dlist').innerHTML = html;
   }
   function render(){
-    var dist = state.view === 'dist';
-    el('list').hidden = dist;
-    el('dlist').hidden = !dist;
-    document.querySelector('.rail').hidden = dist;
-    renderDsub();
-    if (dist) { renderDist(); } else { renderList(); }
+    var view = state.view, isList = view === 'list';
+    el('list').hidden = !isList;
+    el('dlist').hidden = view !== 'dist';
+    el('llist').hidden = view !== 'loc';
+    document.querySelector('.rail').hidden = !isList;
+    renderDsub(); renderLsub();
+    if (view === 'dist') renderDist();
+    else if (view === 'loc') renderLoc();
+    else renderList();
   }
 
   function openDetail(no, via, seq){
@@ -729,6 +831,14 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
+  el('lsub').addEventListener('click', function(e){
+    var b = e.target.closest('.ssel');
+    if (!b) return;
+    state.lk = b.dataset.lk;
+    renderLsub(); renderLoc();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
   el('tabs').addEventListener('click', function(e){
     var b = e.target.closest('.tab'); if (!b) return;
     state.view = b.dataset.v;
@@ -741,6 +851,14 @@
     var b = e.target.closest('.hlink'); if (!b) return;
     var card = b.closest('.dcard');
     var seq = card ? Array.prototype.map.call(card.querySelectorAll('.hlink'), function(x){ return +x.dataset.i; }) : null;
+    openDetail(+b.dataset.i, 'push', seq);
+  });
+
+  el('llist').addEventListener('click', function(e){
+    var b = e.target.closest('.hlink'); if (!b) return;
+    var row = b.closest('.lrow');
+    var sec = row ? row.parentNode : null;
+    var seq = sec ? Array.prototype.map.call(sec.querySelectorAll('.hlink'), function(x){ return +x.dataset.i; }) : null;
     openDetail(+b.dataset.i, 'push', seq);
   });
 
@@ -845,10 +963,11 @@
   if (sp.get('ch')) state.chapter = sp.get('ch');
   if (sp.get('q')) { state.q = sp.get('q'); q.value = state.q; sb.classList.toggle('has', true); }
   if (['all', 'diff', 'common'].indexOf(sp.get('dk')) >= 0) state.dk = sp.get('dk');
-  if (sp.get('v') === 'dist'){
-    state.view = 'dist';
-    Array.prototype.forEach.call(el('tabs').children, function(x){ x.classList.toggle('on', x.dataset.v === 'dist'); });
+  if (['dist','loc'].indexOf(sp.get('v')) >= 0){
+    state.view = sp.get('v');
+    Array.prototype.forEach.call(el('tabs').children, function(x){ x.classList.toggle('on', x.dataset.v === state.view); });
   }
+  if (['all','要药','常用药','首选药','圣药','其他'].indexOf(sp.get('lk')) >= 0) state.lk = sp.get('lk');
 
   renderLevels(); renderRail(); render(); syncHead();
 

@@ -35,7 +35,11 @@ def main():
     if os.path.exists(cpath):
         dist = json.load(open(cpath, encoding='utf-8'))
     herbs = [{k: v for k, v in h.items() if not k.startswith('_')} for h in herbs]
-    payload = {'herbs': herbs, 'chapters': chapters, 'dist': dist}
+    locs = []
+    for h in herbs:
+        for t, k in zip(h.get('loc') or [], h.get('locK') or []):
+            locs.append({'n': h['no'], 't': t, 'k': k or '其他'})
+    payload = {'herbs': herbs, 'chapters': chapters, 'dist': dist, 'locs': locs}
     data = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
     tpl = open(os.path.join(BASE, 'site.template.html'), encoding='utf-8').read()
     html = tpl.replace('__DATA__', data)
@@ -44,8 +48,8 @@ def main():
     out = os.path.join(out_dir, 'index.html')
     with open(out, 'w', encoding='utf-8') as f:
         f.write(html)
-    print('written %s  %.0f KB  herbs=%d chapters=%d dist=%d' %
-          (out, os.path.getsize(out) / 1024, len(herbs), len(chapters), len(dist)))
+    print('written %s  %.0f KB  herbs=%d chapters=%d dist=%d locs=%d' %
+          (out, os.path.getsize(out) / 1024, len(herbs), len(chapters), len(dist), len(locs)))
 
 
 if __name__ == '__main__':

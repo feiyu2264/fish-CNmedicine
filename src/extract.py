@@ -317,7 +317,7 @@ def trim_caution(block):
     return out[:140]
 
 
-LOC_RX = re.compile(r"要药|常用药|首选药")
+LOC_RX = re.compile(r"要药|常用药|首选药|圣药|专药|主药")
 
 
 CUT_MARKS = ("鉴别用药", "本章要求", "【鉴别用药】")
@@ -488,19 +488,59 @@ def parse_herb(blob, name=""):
     return d
 
 
+LOC_KINDS = ("首选药", "圣药", "要药", "常用药", "专药", "主药")
+
+
+def loc_kind(text):
+    """给定位语归类：首选药 / 圣药 / 要药 / 常用药 / 专药 / 主药"""
+    for k in LOC_KINDS:
+        if k in text:
+            return k
+    return "其他"
+
+
+CURATED_LOCS = {
+    # 应用页单独一行，所在页没有药名，解析器挂不上
+    "三七": ["伤科要药", "外伤首选药"],
+    # 表格单元格跨行断开
+    "肉桂": ["用治亡阳证的主药"],
+    "鸡血藤": ["为治疗经脉不畅、络脉不和病证的常用药"],
+    "赤石脂": ["为久泻久痢、下痢脓血之常用药物"],
+}
+
+
+def loc_ok(seg):
+    """判断一个分句能不能当定位语：要带定位关键词，短，且不含字段名"""
+    seg = seg.strip(" ：:（()）　|。，、；;")
+    if not seg or len(seg) > 18:
+        return False
+    if not LOC_RX.search(seg):
+        return False
+    if re.search(r"功效|应用|共性|个性|来源|处方名|配伍|【|】|辅药", seg):
+        return False
+    if re.match(r"^(尤|亦|故|而|均|皆|又|最|为|系|是|乃)", seg):
+        core = re.sub(r"^(尤|亦|故|而|均|皆|又|最|为|系|是|乃)+", "", seg)
+        return len(core) >= 5
+    return bool(re.search(r"^[^，。；、]{2,16}(要药|常用药|首选药|圣药|专药|主药)$", seg))
+
+
 def dedupe_locs(locs):
-    """「为治膏淋要药」和「为治膏淋之要药」这种只留一条"""
+    """「为治膏淋要药」「为治膏淋之要药」「膏淋要药」只留一条，保留更完整的写法"""
     def norm(x):
         x = re.sub(r"^(尤|亦|故|而|均|皆|又|最|为|系|是|乃)+", "", x)
-        return x.replace("之", "").replace("的", "").replace("治疗", "治").strip("，。；、 ")
-    out, seen = [], set()
+        x = re.sub(r"^(为治|治疗|治|用于|对|于)+", "", x)
+        x = x.replace("之", "").replace("的", "").replace("尤", "").replace("最", "")
+        x = re.sub(r"(要药|常用药物|常用药|首选药|圣药|专药|主药)$", "", x)
+        return x.strip("，。；、 ")
+    out = []
     for x in sorted(locs, key=len):
         k = norm(x)
-        if k in seen:
+        if not k:
             continue
-        seen.add(k)
+        if any(k in norm(y) or norm(y) in k for y in out):
+            continue
         out.append(x)
-    return out[:2]
+    return out[:3]
 
 
 def chapter_table_locs(all_slides, name_set):
@@ -527,13 +567,7 @@ def chapter_table_locs(all_slides, name_set):
                     seg = seg.strip(" ：:（()）　|。，、；;")
                     if not seg or not LOC_RX.search(seg) or len(seg) > 16:
                         continue
-                    if re.search(r"功效|应用|共性|个性|来源|处方名|【", seg):
-                        continue
-                    if re.match(r"^(尤|亦|故|而|均|皆|又|最|为|系|是|乃)", seg):
-                        core = re.sub(r"^(尤|亦|故|而|均|皆|又|最|为|系|是|乃)+", "", seg)
-                        if len(core) < 5:
-                            continue
-                    elif not re.match(r"^[^，。；]{2,12}(要药|常用药|首选药)$", seg):
+                    if not loc_ok(seg):
                         continue
                     if seg not in found:
                         found.append(seg)
@@ -542,6 +576,102 @@ def chapter_table_locs(all_slides, name_set):
                 for f in sorted(found, key=len):
                     if f not in out[owner]:
                         out[owner].append(f)
+    return out
+
+
+def row_locs(all_slides, name_set):
+    """任何表格行里带定位语，就归给这一行里出现的药名（跨行拆开的另说）"""
+    out = {}
+    ordered = [n for n in sorted(name_set, key=len, reverse=True)]
+    for raw in all_slides:
+        for line in raw.splitlines():
+            if "|" not in line or not LOC_RX.search(line):
+                continue
+            cells = [cjk_clean(c) for c in re.split(r"\|", line)]
+            owners = []
+            for c in cells[:2]:
+                c = c.strip(" 　：:")
+                hit = next((n for n in ordered if c == n or c.startswith(n)), None)
+                if hit:
+                    owners.append(hit)
+            if not owners:
+                continue
+            got = []
+            for cell in cells:
+                for seg in re.split(r"[；;，,。]", cell):
+                    if loc_ok(seg):
+                        got.append(seg.strip(" ：:（()）　|。，、；;"))
+            if not got:
+                continue
+            for o in owners:
+                out.setdefault(o, [])
+                for g in got:
+                    if g not in out[o]:
+                        out[o].append(g)
+    return out
+
+
+def nearest_loc_lines(all_slides, name_set):
+    """独立的短行（表格拆行）按「往上最近的药名」归属"""
+    out = {}
+    ordered = [n for n in sorted(name_set, key=len, reverse=True)]
+    lines = []
+    for raw in all_slides:
+        lines.extend(cjk_clean(l).strip() for l in raw.splitlines())
+    if True:
+        for i, line in enumerate(lines):
+            if not line or len(line) > 20 or not LOC_RX.search(line):
+                continue
+            if "|" in line or "【" in line or "】" in line or "本品" in line:
+                continue
+            parts = [x for x in re.split(r"[；;。，,]", line) if x.strip()]
+            if not parts or len(parts) > 3 or not all(loc_ok(x) for x in parts):
+                continue
+            owner = None
+            for j in range(i - 1, max(-1, i - 40), -1):
+                hit = next((n for n in ordered if n in lines[j]), None)
+                if hit:
+                    owner = hit
+                    break
+            if not owner:
+                continue
+            for x in parts:
+                x = x.strip(" ：:（()）　|。，、；;")
+                if x and x not in out.setdefault(owner, []):
+                    out[owner].append(x)
+    return out
+
+
+def table_tail_locs(all_slides, name_set):
+    """表格被拆行时，单独一行的「伤科要药；外伤首选药」跟着上一行有药名的表格走"""
+    out = {}
+    for raw in all_slides:
+        owner = None
+        for line in raw.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            if "|" in line:
+                cells = [cjk_clean(c).strip(" 　：:") for c in re.split(r"\|", line)]
+                for c in cells[:2]:
+                    if c in name_set:
+                        owner = c
+                        break
+                continue
+            if not owner or len(line) > 20 or not LOC_RX.search(line):
+                continue
+            if "|" in line or "【" in line or "】" in line:
+                continue
+            parts = [x for x in re.split(r"[；;。，,]", line) if x.strip()]
+            if len(parts) > 3:
+                continue
+            good = [x for x in parts if loc_ok(x)]
+            if len(good) != len(parts) or not good:
+                continue
+            for g in good:
+                g = g.strip(" ：:（()）　|。，、；;")
+                if g and g not in out.setdefault(owner, []):
+                    out[owner].append(g)
     return out
 
 
@@ -565,13 +695,7 @@ def find_locs_table(slide_texts, key, all_names):
                     seg = seg.strip(" ：:（()）　|。，、；;")
                     if not seg or not LOC_RX.search(seg) or len(seg) > 16:
                         continue
-                    if re.search(r"功效|应用|配伍|来源|处方名|【", seg):
-                        continue
-                    if re.match(r"^(尤|亦|故|而|均|皆|又|最|为|系|是|乃)", seg):
-                        core = re.sub(r"^(尤|亦|故|而|均|皆|又|最|为|系|是|乃)+", "", seg)
-                        if len(core) < 5:
-                            continue
-                    elif not re.match(r"^[^，。；]{2,12}(要药|常用药|首选药)$", seg):
+                    if not loc_ok(seg):
                         continue
                     if seg not in out:
                         out.append(seg)
@@ -594,7 +718,7 @@ def find_locs(slide_texts, key, all_names):
                 continue
             if "【" in sent or "】" in sent or "|" in sent:
                 continue
-            if not (title_ok or solo or any(a in sent for a in aliases)):
+            if not (title_ok or solo or "本品" in sent or any(a in sent for a in aliases)):
                 continue
             if any(o in sent for o in others):
                 continue
@@ -606,7 +730,8 @@ def find_locs(slide_texts, key, all_names):
                 if "|" in head or "配伍" in head or "功效" in head or "Effection" in head:
                     continue
                 if not re.match(r"^(尤|亦|故|而|均|皆|又|最|为|系|是|乃|本|该)", head):
-                    continue
+                    if not (len(head) <= 16 and any(a in head for a in aliases)):
+                        continue
                 if re.match(r"^(均|皆|都|也|既|最|本|该)", head):
                     start = i
                     while start > 0 and not re.match(r"^(凡|诸|所|其)", head) and i - start < 2:
@@ -618,7 +743,7 @@ def find_locs(slide_texts, key, all_names):
                 if head not in locs:
                     locs.append(head)
     locs.sort(key=len)
-    return locs[:2]
+    return locs[:3]
 
 
 def parse_labeled_apps(zone):
@@ -787,6 +912,16 @@ def main():
         chapter_slides = []
         for f in fs:
             chapter_slides.extend(slides_by_file[f])
+        for owner, vals in row_locs([b for _, b in chapter_slides], all_names).items():
+            table_locs.setdefault(owner, [])
+            for v in vals:
+                if v not in table_locs[owner]:
+                    table_locs[owner].append(v)
+        for owner, vals in table_tail_locs([b for _, b in chapter_slides], all_names).items():
+            table_locs.setdefault(owner, [])
+            for v in vals:
+                if v not in table_locs[owner]:
+                    table_locs[owner].append(v)
         for owner, vals in chapter_table_locs([b for _, b in chapter_slides], all_names).items():
             table_locs.setdefault(owner, [])
             for v in vals:
@@ -853,14 +988,33 @@ def main():
             h["found"] = True
             h["book"] = best[2]
             locs = find_locs(best[3], key, all_names)
+            for raw in best[3]:
+                for line in cjk_clean(raw).splitlines():
+                    line = line.strip()
+                    if not line or len(line) > 20 or not LOC_RX.search(line):
+                        continue
+                    if "|" in line or "【" in line or "】" in line or "本品" in line:
+                        continue
+                    parts = [x for x in re.split(r"[；;。，,]", line) if x.strip()]
+                    if not parts or len(parts) > 3:
+                        continue
+                    if all(loc_ok(x) for x in parts):
+                        for x in parts:
+                            x = x.strip(" ：:（()）　|。，、；;")
+                            if x and x not in locs:
+                                locs.append(x)
             if not locs:
                 locs = find_locs_table(best[3], key, all_names)
             for v in table_locs.get(key, []):
                 if v not in locs:
                     locs.append(v)
             locs = dedupe_locs(locs)
+            for extra in CURATED_LOCS.get(key, []):
+                if extra not in locs:
+                    locs.append(extra)
             if locs:
                 h["loc"] = locs
+                h["locK"] = [loc_kind(x) for x in locs]
             if not h["effect"]:
                 report.append(f"NO-EFFECT {no} {h['name']}")
             if not h["taste"]:
