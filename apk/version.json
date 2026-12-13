@@ -1,11 +1,10 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5",
+  "versionCode": 7,
+  "versionName": "1.6",
   "url": "https://feiyu2264.github.io/fish-CNmedicine/apk/zhongyao-latest.apk",
   "notes": [
-    "新增：配伍里的药名可直接点进详情页（课件没有内容的药不跳转）",
-    "新增：右下角固定反馈入口",
-    "新增：设置里的使用日志（历史公告 + 版本更新）",
-    "新增：管理员后台一键发公告，App 首次进入弹一次"
+    "新增：页面支持运行时配置 config.js，填管理端地址后安装量与反馈会报到管理端",
+    "新增：管理端可查看安装设备数、反馈列表，公告一键写回仓库",
+    "优化：反馈面板提交成功/失败都有明确提示"
   ]
 }

@@ -565,6 +565,7 @@
 <div class="toast" id="toast"></div>
 
 <script id="DATA" type="application/json">__DATA__</script>
+<script src="config.js" onerror="window.__noCfg=1"></script>
 <script>
 (function(){
   var DATA = JSON.parse(document.getElementById('DATA').textContent);
@@ -576,7 +577,7 @@
   function lkind(k){ return LK.indexOf(k) >= 0 ? k : '其他'; }
   function lgroup(k){ var v = lkind(k); return (v === '专药' || v === '主药') ? '其他' : v; }
   var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all', lk:'all' };
-  var APP_VER = '1.5', APP_CODE = 6;
+  var APP_VER = '1.6', APP_CODE = 7;
   var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
   var APK_URL = DL_BASE + 'zhongyao-latest.apk';  // 固定文件名，更新时覆盖同名文件即可
   var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
@@ -585,7 +586,7 @@
   var GH_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/data/';
   var ANNO_URL = GH_BASE + 'announcements.json';
   var HIST_URL = GH_BASE + 'history.json';
-  var API_BASE = '';                             // 将来填管理端公网地址，例如 http://你的域名:8787
+  var API_BASE = (window.ZY_CONFIG && window.ZY_CONFIG.api) || '';   // 由 config.js 注入，例如 http://192.168.1.10:8787
   function apiBase(){
     var v = '';
     try { v = localStorage.getItem('zy.api') || ''; } catch(e){}
@@ -1290,8 +1291,17 @@
     el('annoX').addEventListener('click', function(){ if (cur) markSeen(cur.id); openAnno(false); });
     el('annoMask').addEventListener('click', function(){ if (cur) markSeen(cur.id); openAnno(false); });
 
-    fetch(ANNO_URL + '?t=' + Date.now(), { cache: 'no-store' })
-      .then(function(r){ return r.json(); })
+    var _ab = apiBase();
+    var _src = _ab ? (_ab + '/api/announcements') : ANNO_URL;
+    fetch(_src + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){
+        if (!r.ok && _ab) throw new Error('api failed');
+        return r.json();
+      })
+      .catch(function(){
+        if (!_ab) return { announcements: [] };
+        return fetch(ANNO_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); });
+      })
       .then(function(j){
         var items = (j && (j.items || j.announcements)) || [];
         if (!items.length) return;
