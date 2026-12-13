@@ -1,32 +1,38 @@
-# 中药学（一）复习站
+# 中药学（复习站 + 安卓离线包）
 
-手机端复习网页，内容取自《中药学（1）》十四五更新课件，未补充课件之外的药物和知识点。
+用《中药学（1）十四五更新课件》整理的复习资料站，手机端优先，包含 321 味药和 73 组药物对比。
+纯静态：一个 `index.html` 打开就用；安卓版把这些内容打进 APK，不联网也能看。
 
-## 在线版
+- 网页版：<https://feiyu2264.github.io/fish-CNmedicine/>
+- 安卓包：`apk/zhongyao-review-1.1.apk`（minSdk 23，包名 com.feiyu.zhongyao）
+- 版本清单：`apk/version.json`，App 的「检查更新」读这个文件
 
-- GitHub Pages（无第三方徽标）：https://feiyu2264.github.io/fish-CNmedicine/
-- 备用：https://brewpage.app/public/T83a2RaSwm
+## 功能
 
-更新方式：改本地 `D:\deepseek\tcm\site\index.html` 后重新跑 `build.py`，把新文件覆盖仓库根目录的 index.html，Pages 一两分钟后自动重建。
+- 按章节 / 分类浏览，掌握、熟悉、了解三档筛选，全文搜索
+- 「区分」视图：课件里的同异表与章末共性/个性表，药名可点进详情
+- 详情页：定位、功效、应用（要点 + 配伍）、用法用量、使用注意，左右滑动换药
+- App：右上角齿轮里显示版本号，可检查更新并自动下载安装
 
-## 内容
+## 目录
 
-- 321 味药，第 8–25、27、28 章，20 章 46 节
-- 等级：掌握 132 / 熟悉 91 / 了解 98，按课件「教学内容」页标注，可筛选
-- 每味药：性味、归经、定位、功效、应用（要点 + 配伍）、用法用量、使用注意
-- 区分视图：各章【鉴别用药】同/异表 58 组 + 章末「共性/个性」表 15 组，药名可点进详情
-- 搜索按药名、功效、性味、主治匹配；支持 `#编号` 深链接与 `?lv=掌握&ch=清热药` 筛选
+```
+index.html      打包好的单文件页面（含数据）
+apk/            安卓安装包与版本清单
+src/            页面模板与数据生成脚本（extract / compare / build）
+android/        安卓壳源码（WebView + 原生更新逻辑，无 Gradle 的手工构建脚本）
+```
 
-## 文件
+## 自己构建
 
-| 文件 | 说明 |
-| --- | --- |
-| `index.html` | 站点本体，单文件、数据内联，双击即可用 |
-| `herbs.json` | 321 味药的结构化数据 |
-| `compare.json` | 73 组对比数据（含来源 kind：diff / common） |
+```bash
+cd src
+python extract.py     # 课件 -> herbs.json（需要放好自己的课件目录）
+python compare.py     # 课件 -> compare.json
+python build.py       # -> index.html
+cd ../android
+python make_icons.py
+python build_android.py   # 需要 android-sdk：build-tools 34.0.0 + platforms android-34
+```
 
-## 已知说明
-
-- 松子仁在课件里只有大纲名、没有展开内容，站内保留条目并标注「课件未展开」
-- 课件没有第 26 章（涌吐药），因此站内也没有
-- 总论章节没有单味药，未收录
+数据与文字均来自课件原文，未补充课件之外的内容。
