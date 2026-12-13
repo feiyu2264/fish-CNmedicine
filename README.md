@@ -107,7 +107,7 @@ python build.py      # herbs.json → site/index.html
 
 ## 版本与更新
 
-当前 1.4（versionCode 5）。网页版顶部「下载 App」和齿轮里都能下载安装包；App 里齿轮显示版本号、可检查更新。
+当前 1.7.1（versionCode 9）。纯静态离线版，不含任何服务端。网页版顶部「下载 App」和齿轮里都能下载安装包；App 里齿轮显示版本号、每天首次打开自动查一次更新。
 
 更新流程（每次发包照做）：
 
@@ -126,34 +126,6 @@ python build.py      # herbs.json → site/index.html
 - 一条药最多留 3 条，近义重复（「为治膏淋要药」vs「为治膏淋之要药」）自动合一
 - 另有 4 条只在章末表格里、表头被课件拆碎导致丢句的，按课件原文补在 `CURATED_LOCS`：三七「伤科要药/外伤首选药」、肉桂「用治亡阳证的主药」、鸡血藤「为治疗经脉不畅、络脉不和病证的常用药」、赤石脂「为久泻久痢、下痢脓血之常用药物」
 - 现状：90 味、106 条
-
-## 管理端（exe）
-
-`admin\zhongyao-admin.exe`：看安装设备数、收反馈、发公告。源码 `admin\AdminTool.cs`，`build.bat` 编译，说明见 `admin\README.md`。
-
-App 与它对接靠 `config.js`：
-
-```js
-window.ZY_CONFIG = { api: 'http://192.168.1.10:8787' };   // 留空 = 纯静态
-```
-
-- 填了 api：启动时 `GET /api/ping` 上报安装（每天一次），反馈 `POST /api/feedback`，公告优先 `GET /api/announcements`
-- 没填：安装与反馈不上报，公告和版本记录走 GitHub Pages 的 `data/*.json`
-
-## 只有本机时怎么连（1.7 起）
-
-没有云服务器也能用：电脑当服务端，手机同 Wi-Fi 直连。
-
-1. 电脑双击 `admin\zhongyao-admin.exe`，界面上会显示「服务已启动：http://电脑IP:8787」
-   - Windows 弹防火墙提示时选「允许专用网络」；没弹就手动放行 8787
-   - 端口被占用就在设置里换端口，`AdminTool.cs` 顶部 `Cfg.Port` 可改
-2. 手机装 1.7 的 APK，进「设置 → 对接地址」，填 `http://电脑IP:8787`，点保存
-   - 模拟器访问宿主机用 `http://10.0.2.2:8787`
-3. 之后打开 App 会每天报一次安装（管理端「安装设备」+1），反馈直接进管理端列表，公告优先从管理端拉
-
-安卓 9 起默认禁明文 HTTP，1.7 的 APK 已经在 manifest 里开了 `usesCleartextTraffic`，填 http 地址不用再配证书。
-
-改地址不用重新打包：地址存在 `localStorage['zy.api']`，清空保存就回到纯离线。
 
 ## 已知说明
 
