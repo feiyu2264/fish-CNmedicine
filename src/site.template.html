@@ -524,7 +524,7 @@
   <div class="sheet-mask" id="sheetMask"></div>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-label="设置">
     <div class="sheet-h"><b>设置</b><button class="sheet-x" id="sheetX" aria-label="关闭">×</button></div>
-    <div class="sheet-row"><span>版本</span><b id="verText">v1.7.1</b></div>
+    <div class="sheet-row"><span>版本</span><b id="verText">v1.7.2</b></div>
     <div class="sheet-row"><span>内容</span><b>321 味 · 73 组对照</b></div>
     <div class="upd" id="updBox">检查一下有没有新版本</div>
     <button class="btn-main" id="updBtn" hidden>检查更新</button>
@@ -549,7 +549,7 @@
   function lkind(k){ return LK.indexOf(k) >= 0 ? k : '其他'; }
   function lgroup(k){ var v = lkind(k); return (v === '专药' || v === '主药') ? '其他' : v; }
   var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all', lk:'all' };
-  var APP_VER = '1.7.1', APP_CODE = 9;
+  var APP_VER = '1.7.2', APP_CODE = 10;
   var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
   var APK_URL = DL_BASE + 'zhongyao-latest.apk';  // 固定文件名，更新时覆盖同名文件即可
   var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
@@ -559,6 +559,7 @@
   var ANNO_URL = GH_BASE + 'announcements.json';
   var HIST_URL = GH_BASE + 'history.json';
   var navSeq = [], navPos = -1, listSeq = [];
+  var dstack = [];                               // 详情栈：列表 -> 药A -> 配伍药B，返回逐层退
 
   var el = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -761,8 +762,9 @@
     else renderList();
   }
 
-  function openDetail(no, via, seq){
+  function openDetail(no, via, seq, stack){
     via = via || 'push';
+    if (stack && stack.length) dstack = stack.slice();
     if (seq && seq.length) navSeq = seq.slice();
     else if (listSeq.indexOf(no) > -1) navSeq = listSeq.slice();
     else if (navSeq.indexOf(no) < 0) navSeq = HERBS.map(function(x){ return x.no; });
@@ -808,10 +810,20 @@
     notifyNative(true);
     // 进详情记一条历史，这样系统返回手势 / 浏览器后退是「回到上一页」而不是「退出」
     var hash = '#' + no;
-    if (via === 'replace' || via === 'swap'){
-      if (location.hash !== hash) history.replaceState({ herb: no, own: false }, '', hash);
-    } else if (via !== 'none' && location.hash !== hash){
-      history.pushState({ herb: no, own: true }, '', hash);
+    if (via === 'none'){
+      // 由 popstate 驱动，历史已经变了，这里什么都不做
+    } else if (via === 'swap'){
+      // 左右滑换药：同一个详情位置，替换历史
+      dstack = [no];
+      if (location.hash !== hash) history.replaceState({ herb: no, own: false, stack: dstack.slice() }, '', hash);
+    } else if (via === 'stack'){
+      // 从当前详情里点配伍：压一层，返回能回到上一味
+      dstack = dstack.length ? dstack.slice() : [no];
+      if (dstack[dstack.length - 1] !== no) dstack.push(no);
+      if (location.hash !== hash) history.pushState({ herb: no, own: true, stack: dstack.slice() }, '', hash);
+    } else if (location.hash !== hash){
+      dstack = [no];
+      history.pushState({ herb: no, own: true, stack: dstack.slice() }, '', hash);
     }
   }
   function hideDetail(){
@@ -827,9 +839,18 @@
     } catch (e) {}
   }
   function closeDetail(){
-    // 自己压进去的历史就退回去，保持历史栈干净
+    // 一层层退：栈里还有上一味就先回到它，否则退出详情
+    if (history.state && history.state.own && (history.state.stack || []).length > 1){
+      history.back(); return;
+    }
     if (history.state && history.state.own){ history.back(); return; }
+    if (dstack.length > 1){
+      dstack.pop();
+      openDetail(dstack[dstack.length - 1], 'none');
+      return;
+    }
     hideDetail();
+    dstack = [];
     if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
   }
   // 给安卓壳用：详情展开时接管返回键，返回 true 表示已处理
@@ -955,9 +976,16 @@
   })();
 
   window.addEventListener('popstate', function(){
+    var st = history.state;
+    if (st && st.herb != null && HERBS[st.herb]){
+      dstack = (st.stack || [st.herb]).slice();
+      openDetail(st.herb, 'none');
+      return;
+    }
     var m = /^#(\d+)$/.exec(location.hash || '');
-    if (m && HERBS[+m[1]]) openDetail(+m[1], 'none');
-    else hideDetail();
+    if (m && HERBS[+m[1]]) { dstack = [+m[1]]; openDetail(+m[1], 'none'); return; }
+    hideDetail();
+    dstack = [];
   });
 
   el('dsub').addEventListener('click', function(e){
@@ -1108,21 +1136,42 @@
 
 
   // ================= 配伍药名 → 详情 =================
-  function linkifyPairs(text){
-    var s = String(text == null ? '' : text), out = '', i = 0;
-    while (i < s.length){
-      var hit = null;
-      for (var L = 5; L >= 2; L--){
-        var sub = s.substr(i, L);
-        if (sub.length === L && NAME2I[sub] !== undefined){ hit = sub; break; }
-      }
-      if (hit){
-        out += '<a class="hl" data-i="' + NAME2I[hit] + '">' + esc(hit) + '</a>';
-        i += hit.length;
-      } else {
-        out += esc(s.charAt(i)); i++;
-      }
+  // 配伍里只按「整词」认药：先按分隔符切开，再整词比对，不做前缀/子串匹配。
+  // 这样「紫苏叶」不会被认成「紫苏」，「炙甘草」不会被认成「甘草」，课件里没有的就不给链接。
+  function matchHerb(tok){
+    if (!tok) return null;
+    if (NAME2I[tok] !== undefined) return { name: tok, idx: NAME2I[tok], rest: '' };
+    var m = /^([^（(]+)[（(]/.exec(tok);
+    if (m && NAME2I[m[1]] !== undefined){
+      return { name: m[1], idx: NAME2I[m[1]], rest: tok.slice(m[1].length) };
     }
+    return null;
+  }
+  function linkifyPairs(text){
+    var s = String(text == null ? '' : text);
+    if (!s) return '';
+    var sep = /[、，,；;：:+＋\-－·／\/（）()【】\[\]\s]+/;
+    var out = '', buf = '';
+    function flush(){
+      if (!buf) return;
+      // 去掉尾部的省略号、句点、连接符，以及「等」这种列举尾词，再整词比对；
+      // 命中的只把药名做成链接，尾部的这些字符原样跟在后面。
+      var core = buf.replace(/[…\.。]+$/, '').replace(/等$/, '');
+      var hit = matchHerb(core);
+      if (hit){
+        out += '<a class="hl" data-i="' + hit.idx + '">' + esc(hit.name) + '</a>'
+             + esc(buf.slice(hit.name.length));
+      } else {
+        out += esc(buf);
+      }
+      buf = '';
+    }
+    for (var i = 0; i < s.length; i++){
+      var ch = s.charAt(i);
+      if (sep.test(ch)){ flush(); out += esc(ch); }
+      else { buf += ch; }
+    }
+    flush();
     return out;
   }
   el('dbody').addEventListener('click', function(e){
@@ -1131,7 +1180,7 @@
     if (!a || a === this) return;
     e.preventDefault();
     var no = +a.getAttribute('data-i');
-    if (!isNaN(no) && HERBS[no]){ navSeq = listSeq.slice(); openDetail(no, 'swap'); }
+    if (!isNaN(no) && HERBS[no]){ navSeq = listSeq.slice(); openDetail(no, 'stack'); }
   });
 
 
