@@ -127,6 +127,19 @@ python build.py      # herbs.json → site/index.html
 - 另有 4 条只在章末表格里、表头被课件拆碎导致丢句的，按课件原文补在 `CURATED_LOCS`：三七「伤科要药/外伤首选药」、肉桂「用治亡阳证的主药」、鸡血藤「为治疗经脉不畅、络脉不和病证的常用药」、赤石脂「为久泻久痢、下痢脓血之常用药物」
 - 现状：90 味、106 条
 
+## 管理端（exe）
+
+`admin\zhongyao-admin.exe`：看安装设备数、收反馈、发公告。源码 `admin\AdminTool.cs`，`build.bat` 编译，说明见 `admin\README.md`。
+
+App 与它对接靠 `config.js`：
+
+```js
+window.ZY_CONFIG = { api: 'http://192.168.1.10:8787' };   // 留空 = 纯静态
+```
+
+- 填了 api：启动时 `GET /api/ping` 上报安装（每天一次），反馈 `POST /api/feedback`，公告优先 `GET /api/announcements`
+- 没填：安装与反馈不上报，公告和版本记录走 GitHub Pages 的 `data/*.json`
+
 ## 已知说明
 
 - 课件里个别「使用注意」后面附了医案原文，提取时按禁忌类句子截断，只保留用药禁忌部分

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.feiyu.zhongyao"
-    android:versionCode="7"
-    android:versionName="1.6">
+    android:versionCode="8"
+    android:versionName="1.7">
 
     <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34" />
 
     <!-- 椤甸潰鍜屾暟鎹兘鍦?APK 閲岋紝鍙湁銆屾鏌ユ洿鏂?/ 涓嬭浇鏂扮増銆嶄細鑱旂綉 -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <application
+    <application android:usesCleartextTraffic="true"
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="true"

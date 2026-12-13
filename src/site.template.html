@@ -377,6 +377,13 @@
   .btn-main:active{transform:scale(.985)}
   .btn-main[disabled]{opacity:.6}
   .sheet-foot{margin-top:14px; text-align:center; font-size:12px; color:#A79D8C}
+  .api-box{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-top:8px}
+  .api-box input{flex:1; min-width:0; height:38px; border-radius:10px; border:1px solid #E2DACB;
+    background:#FFFDF8; padding:0 10px; font-size:13px; color:#3B3528; font-family:inherit}
+  .api-box input:focus{outline:none; border-color:var(--jade); box-shadow:0 0 0 3px rgba(31,107,79,.12)}
+  .api-box button{height:38px; padding:0 14px; border-radius:10px; border:0; background:var(--jade);
+    color:#fff; font-size:13px; font-family:inherit}
+  .api-box button:active{transform:scale(.97)}
 
   /* ---------- 更新提示 ---------- */
   .upd-dlg{align-items:center}
@@ -558,7 +565,15 @@
     <button class="sheet-row" id="logBtn" style="width:100%;border:0;background:transparent;text-align:left;font:inherit;cursor:pointer">
       <span>使用日志</span><b style="color:var(--jade)">历史公告 · 版本更新 ›</b>
     </button>
-    <div class="sheet-row"><span>反馈通道</span><b id="fbBase" style="font-size:12.5px">未配置</b></div>
+    <div class="sheet-row"><span>对接地址</span><b id="fbBase" style="font-size:12.5px">未配置</b></div>
+    <div class="api-box">
+      <input id="apiInput" type="text" inputmode="url" autocomplete="off"
+             placeholder="http://192.168.1.10:8787（留空＝纯离线）">
+      <button id="apiSave" style="height:38px;padding:0 16px;border:0;border-radius:10px;background:#1F6B4F;color:#fff;font-size:13px;font-family:inherit;white-space:nowrap">保存</button>
+    </div>
+    <div class="sheet-foot" style="text-align:left;margin-top:6px">
+      电脑上开着管理端时填它的地址；同 Wi-Fi 手机用电脑局域网 IP，模拟器可用 http://10.0.2.2:8787
+    </div>
     <div class="sheet-foot">资料摘自《中药学（1）十四五更新课件》</div>
   </div>
 </div>
@@ -577,7 +592,7 @@
   function lkind(k){ return LK.indexOf(k) >= 0 ? k : '其他'; }
   function lgroup(k){ var v = lkind(k); return (v === '专药' || v === '主药') ? '其他' : v; }
   var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all', lk:'all' };
-  var APP_VER = '1.6', APP_CODE = 7;
+  var APP_VER = '1.7', APP_CODE = 8;
   var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
   var APK_URL = DL_BASE + 'zhongyao-latest.apk';  // 固定文件名，更新时覆盖同名文件即可
   var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
@@ -886,8 +901,24 @@
       dl.textContent = '下载安卓版 v' + APP_VER;
       box.textContent = '网页版打开即最新；安卓版当前 v' + APP_VER;
     }
+    var apiInput = el('apiInput'), apiSave = el('apiSave');
+    function paintApi(){
+      var saved = '';
+      try { saved = localStorage.getItem('zy.api') || ''; } catch(e){}
+      if (apiInput) apiInput.value = saved || apiBase();
+      if (el('fbBase')) el('fbBase').textContent = apiBase() || '未配置';
+    }
+    if (apiSave) apiSave.addEventListener('click', function(){
+      var v = apiInput.value.trim().replace(/\/+$/, '');
+      try { if (v) localStorage.setItem('zy.api', v); else localStorage.removeItem('zy.api'); } catch(e){}
+      paintApi();
+      toast(v ? '已连到 ' + v : '已切换为纯离线');
+      if (typeof checkAnnouncement === 'function') checkAnnouncement();
+    });
+
     function openSheet(open){
       el('sheet').hidden = !open;
+      if (open) paintApi();
       document.body.classList.toggle('sheet-open', open);
     }
     el('gear').addEventListener('click', function(){ openSheet(true); });

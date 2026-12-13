@@ -2,6 +2,12 @@
   "updatedAt": "2026-12-13 22:35",
   "versions": [
     {
+      "versionName": "1.7",
+      "versionCode": 8,
+      "date": "2026-12-13",
+      "notes": []
+    },
+    {
       "versionName": "1.6",
       "versionCode": 7,
       "date": "2026-12-13",
