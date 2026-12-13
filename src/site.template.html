@@ -239,6 +239,7 @@
     .herb,.sec-h{animation:none}
     .detail{transition:opacity .2s ease}
     .scrim{transition:opacity .2s ease}
+    .d-body,.d-body.sl-next,.d-body.sl-prev{animation:none !important; transform:none !important}
   }
   .d-bar{
     position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:6px;
@@ -304,8 +305,18 @@
   .warn{color:var(--red)}
   [hidden]{display:none !important}
   body.sheet-open{overflow:hidden}
-  .detail.switching .d-body{opacity:.35}
-  .d-body{transition:opacity .18s ease}
+  .d-body{will-change:transform}
+  .d-body{transition:transform .26s cubic-bezier(.22,.61,.36,1), opacity .26s ease}
+  .d-body.sl-next{animation:slNext .28s cubic-bezier(.22,.61,.36,1) both}
+  .d-body.sl-prev{animation:slPrev .28s cubic-bezier(.22,.61,.36,1) both}
+  @keyframes slNext{
+    from{transform:translateX(62px); opacity:0}
+    to{transform:translateX(0); opacity:1}
+  }
+  @keyframes slPrev{
+    from{transform:translateX(-62px); opacity:0}
+    to{transform:translateX(0); opacity:1}
+  }
   .d-nav{display:flex; gap:6px; margin-left:auto}
   .d-arrow{
     width:32px; height:32px; line-height:1; font-size:20px;
@@ -425,7 +436,7 @@
   var HERBS_BY_NO = {}; HERBS.forEach(function(h){ HERBS_BY_NO[h.name] = h.no; });
   var DIST = DATA.dist || [];
   var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all' };
-  var APP_VER = '1.1', APP_CODE = 2;
+  var APP_VER = '1.2', APP_CODE = 3;
   var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
   var APK_URL = DL_BASE + 'zhongyao-latest.apk';  // 固定文件名，更新时覆盖同名文件即可
   var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
@@ -748,10 +759,12 @@
     if (!navSeq || navSeq.length < 2) return;
     var p = navPos < 0 ? 0 : navPos;
     var n = (p + dir + navSeq.length) % navSeq.length;
-    var d = el('detail');
-    d.classList.add('switching');
     openDetail(navSeq[n], 'swap', navSeq);
-    setTimeout(function(){ d.classList.remove('switching'); }, 200);
+    var body = el('dbody');
+    body.classList.remove('sl-next', 'sl-prev');
+    void body.offsetWidth;                       // 强制重排，连续滑动也能重新触发
+    body.classList.add(dir > 0 ? 'sl-next' : 'sl-prev');
+    setTimeout(function(){ body.classList.remove('sl-next', 'sl-prev'); }, 300);
   }
   el('dprev').addEventListener('click', function(){ gotoSeq(-1); });
   el('dnext').addEventListener('click', function(){ gotoSeq(1); });
@@ -766,7 +779,7 @@
       var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
       if (Date.now() - t0 > 900) return;
       if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-      gotoSeq(dx > 0 ? 1 : -1);
+      gotoSeq(dx < 0 ? 1 : -1);   // 向左滑：下一个；向右滑：上一个
     }, { passive:true });
     document.addEventListener('keydown', function(e){
       if (!el('detail').classList.contains('open')) return;

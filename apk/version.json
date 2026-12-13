@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
+  "versionCode": 3,
+  "versionName": "1.2",
   "url": "https://feiyu2264.github.io/fish-CNmedicine/apk/zhongyao-latest.apk",
-  "notes": "固定文件名 latest.apk；修复详情页左右滑与 ‹ › 换药；标题「中药学」；设置里可检查更新。"
+  "notes": "向左滑切换下一味、翻页改为平移；标题「中药学」。"
 }
