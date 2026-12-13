@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#F7F3EC">
-<title>中药学 · 复习</title>
+<title>中药学</title>
 <style>
   :root{
     --paper:#F7F3EC; --card:#FFFFFF; --line:#EAE2D4; --line-2:#F1EADC;
@@ -38,6 +38,23 @@
     border-bottom:1px solid var(--line);
     padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 10px;
   }
+  .topline{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .acts{display:flex; align-items:center; gap:8px; flex:none}
+  .gear{
+    width:34px; height:34px; padding:7px; flex:none;
+    background:#fff; border:1px solid #E4DED2; border-radius:10px;
+    color:var(--ink-2); cursor:pointer;
+    transition:transform .12s ease, box-shadow .16s ease, background .16s ease;
+  }
+  .gear svg{width:100%; height:100%; display:block}
+  .gear:hover{box-shadow:0 2px 8px rgba(31,107,79,.14); color:var(--green)}
+  .gear:active{transform:scale(.93)}
+  .dlb{
+    font-size:12.5px; padding:7px 12px; border-radius:999px; text-decoration:none;
+    background:var(--green); color:#fff; letter-spacing:.02em;
+    box-shadow:0 2px 8px rgba(31,107,79,.22);
+  }
+  .dlb:active{transform:scale(.96)}
   .brand{display:flex; align-items:baseline; gap:8px}
   .brand h1{
     margin:0; font-size:19px; letter-spacing:.06em; font-weight:700;
@@ -285,6 +302,46 @@
     margin:14px 2px 0; font-size:11.5px; color:var(--ink-3); line-height:1.6; text-align:center;
   }
   .warn{color:var(--red)}
+  [hidden]{display:none !important}
+  body.sheet-open{overflow:hidden}
+  .detail.switching .d-body{opacity:.35}
+  .d-body{transition:opacity .18s ease}
+  .d-nav{display:flex; gap:6px; margin-left:auto}
+  .d-arrow{
+    width:32px; height:32px; line-height:1; font-size:20px;
+    background:#fff; border:1px solid #E4DED2; border-radius:9px; color:var(--ink-2);
+    cursor:pointer; padding:0 0 2px;
+  }
+  .d-arrow:active{transform:scale(.93)}
+  .d-arrow:hover{color:var(--green); border-color:#CFE3D6}
+
+  .sheet{position:fixed; inset:0; z-index:80; display:flex; align-items:flex-end; justify-content:center}
+  .sheet-mask{position:absolute; inset:0; background:rgba(28,24,18,.34); animation:fade .2s ease both}
+  .sheet-card{
+    position:relative; width:100%; max-width:460px; margin:0 auto;
+    background:#FBF8F2; border-radius:20px 20px 0 0; padding:16px 18px 22px;
+    box-shadow:0 -8px 30px rgba(28,24,18,.18);
+    animation:slideUp .26s cubic-bezier(.22,.8,.28,1) both;
+  }
+  .sheet-h{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px}
+  .sheet-h b{font-size:16px; letter-spacing:.04em}
+  .sheet-x{width:30px; height:30px; border:0; background:transparent; font-size:20px; color:#8A8175; cursor:pointer}
+  .sheet-row{display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px solid #EDE6DA; font-size:14px; color:#4A443B}
+  .sheet-row b{font-weight:600; color:var(--ink)}
+  .upd{margin:12px 0 4px; font-size:13px; color:#6B6355; line-height:1.5; min-height:20px}
+  .upd.ok{color:#1F6B4F}
+  .upd.new{color:#B4501E; font-weight:600}
+  .btn-main{
+    display:block; width:100%; margin-top:12px; padding:13px; border-radius:12px;
+    background:var(--green); color:#fff; font-size:15px; text-align:center; text-decoration:none;
+    border:0; cursor:pointer; letter-spacing:.04em;
+  }
+  .btn-main:active{transform:scale(.985)}
+  .btn-main[disabled]{opacity:.6}
+  .sheet-foot{margin-top:14px; text-align:center; font-size:12px; color:#A79D8C}
+  @keyframes slideUp{from{transform:translateY(24px); opacity:0} to{transform:none; opacity:1}}
+  @keyframes fade{from{opacity:0} to{opacity:1}}
+
   .toast{
     position:fixed; left:50%; bottom:calc(26px + var(--safe-b)); transform:translate(-50%,12px);
     background:rgba(43,42,38,.92); color:#FFF9EE; font-size:13px; padding:9px 15px; border-radius:10px;
@@ -296,9 +353,20 @@
 <body>
 <div class="app">
   <header id="header">
-    <div class="brand">
-      <h1>中药学 · 复习</h1>
-      <div class="cnt" id="cnt"></div>
+    <div class="topline">
+      <div class="brand">
+        <h1>中药学</h1>
+        <div class="cnt" id="cnt"></div>
+      </div>
+      <div class="acts">
+        <a class="dlb" id="dlb" href="#" hidden>下载 App</a>
+        <button class="gear" id="gear" aria-label="设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>
+          </svg>
+        </button>
+      </div>
     </div>
     <div class="tabs" id="tabs">
       <button class="tab on" data-v="list">按分类</button>
@@ -328,8 +396,24 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>返回
     </button>
     <div class="t">药物详情</div>
+    <div class="d-nav">
+      <button class="d-arrow" id="dprev" aria-label="上一味">‹</button>
+      <button class="d-arrow" id="dnext" aria-label="下一味">›</button>
+    </div>
   </div>
   <div class="d-body" id="dbody"></div>
+</div>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-mask" id="sheetMask"></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="设置">
+    <div class="sheet-h"><b>设置</b><button class="sheet-x" id="sheetX" aria-label="关闭">×</button></div>
+    <div class="sheet-row"><span>版本</span><b id="verText">v1.1</b></div>
+    <div class="sheet-row"><span>内容</span><b>321 味 · 73 组对照</b></div>
+    <div class="upd" id="updBox">检查一下有没有新版本</div>
+    <button class="btn-main" id="updBtn" hidden>检查更新</button>
+    <a class="btn-main" id="dlBtn" href="#" hidden>下载安卓版</a>
+    <div class="sheet-foot">资料摘自《中药学（1）十四五更新课件》</div>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -341,6 +425,11 @@
   var HERBS_BY_NO = {}; HERBS.forEach(function(h){ HERBS_BY_NO[h.name] = h.no; });
   var DIST = DATA.dist || [];
   var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all' };
+  var APP_VER = '1.1', APP_CODE = 2;
+  var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
+  var APK_URL = DL_BASE + 'zhongyao-review-' + APP_VER + '.apk';
+  var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
+  var navSeq = [], navPos = -1, listSeq = [];
 
   var el = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -376,6 +465,7 @@
   }
   function renderList(){
     var hits = HERBS.filter(match);
+    if (state.view === 'list') listSeq = hits.map(function(h){ return h.no; });
     el('cnt').textContent = state.q || state.level !== '全部' || state.chapter !== '全部'
       ? hits.length + ' / ' + HERBS.length + ' 味'
       : HERBS.length + ' 味药';
@@ -481,8 +571,10 @@
     if (dist) { renderDist(); } else { renderList(); }
   }
 
-  function openDetail(no, via){
+  function openDetail(no, via, seq){
     via = via || 'push';
+    if (seq && seq.length) navSeq = seq;
+    navPos = navSeq.indexOf(no);
     var h = HERBS[no];
     var path = '第' + cn(h.chno) + '章 · ' + (h.chapter || '') + ' · ' + (h.section || '');
     var html = '<div class="d-hero"><div class="d-name"><h2>' + esc(h.name) + '</h2>' +
@@ -524,7 +616,7 @@
     notifyNative(true);
     // 进详情记一条历史，这样系统返回手势 / 浏览器后退是「回到上一页」而不是「退出」
     var hash = '#' + no;
-    if (via === 'replace'){
+    if (via === 'replace' || via === 'swap'){
       if (location.hash !== hash) history.replaceState({ herb: no, own: false }, '', hash);
     } else if (via !== 'none' && location.hash !== hash){
       history.pushState({ herb: no, own: true }, '', hash);
@@ -555,6 +647,61 @@
     return true;
   };
   window.__closeDetail = function(){ closeDetail(); };
+  // ——— 设置面板 / 版本 / 更新 ———
+  (function(){
+    el('verText').textContent = 'v' + APP_VER;
+    var box = el('updBox'), btn = el('updBtn'), dl = el('dlBtn'), dlb = el('dlb');
+    if (IS_APP){
+      dlb.hidden = true; dl.hidden = true; btn.hidden = false;
+      box.textContent = '当前版本 v' + APP_VER + '（' + APP_CODE + '）';
+    } else {
+      dlb.hidden = false; dlb.href = APK_URL;
+      btn.hidden = true; dl.hidden = false; dl.href = APK_URL;
+      dl.textContent = '下载安卓版 v' + APP_VER;
+      box.textContent = '网页版打开即最新；安卓版当前 v' + APP_VER;
+    }
+    function openSheet(open){
+      el('sheet').hidden = !open;
+      document.body.classList.toggle('sheet-open', open);
+    }
+    el('gear').addEventListener('click', function(){ openSheet(true); });
+    el('sheetMask').addEventListener('click', function(){ openSheet(false); });
+    el('sheetX').addEventListener('click', function(){ openSheet(false); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') openSheet(false); });
+
+    btn.addEventListener('click', function(){
+      var api = window.AppNative;
+      if (!api || !api.checkUpdate){
+        box.className = 'upd'; box.textContent = '当前环境不支持检查更新，请用安卓版';
+        return;
+      }
+      btn.disabled = true;
+      box.className = 'upd'; box.textContent = '正在检查…';
+      try { api.checkUpdate(); } catch (e){ box.textContent = '检查失败：' + e.message; }
+      setTimeout(function(){ btn.disabled = false; }, 2500);
+    });
+
+    window.__onUpdateInfo = function(info){
+      btn.disabled = false;
+      if (!info || info.error){
+        box.className = 'upd'; box.textContent = '检查失败' + (info && info.error ? '：' + info.error : '') + '，稍后再试';
+        return;
+      }
+      if (info.versionCode > APP_CODE){
+        box.className = 'upd new';
+        box.textContent = '发现新版本 v' + info.versionName + '，正在下载…';
+        try { window.AppNative.installApk(info.url); } catch (e){ box.textContent = '下载失败：' + e.message; }
+      } else {
+        box.className = 'upd ok';
+        box.textContent = '已是最新版本 v' + APP_VER;
+      }
+    };
+    window.__onUpdateState = function(text, isErr){
+      box.className = 'upd' + (isErr ? '' : ' ok');
+      box.textContent = text;
+    };
+  })();
+
   window.addEventListener('popstate', function(){
     var m = /^#(\d+)$/.exec(location.hash || '');
     if (m && HERBS[+m[1]]) openDetail(+m[1], 'none');
@@ -579,7 +726,9 @@
 
   el('dlist').addEventListener('click', function(e){
     var b = e.target.closest('.hlink'); if (!b) return;
-    openDetail(+b.dataset.i);
+    var card = b.closest('.dcard');
+    var seq = card ? Array.prototype.map.call(card.querySelectorAll('.hlink'), function(x){ return +x.dataset.i; }) : null;
+    openDetail(+b.dataset.i, 'push', seq);
   });
 
   el('levels').addEventListener('click', function(e){
@@ -593,6 +742,36 @@
   el('list').addEventListener('click', function(e){
     var b = e.target.closest('.herb'); if (!b) return; openDetail(+b.dataset.i);
   });
+  function gotoSeq(dir){
+    if (!navSeq || navSeq.length < 2) return;
+    var p = navPos < 0 ? 0 : navPos;
+    var n = (p + dir + navSeq.length) % navSeq.length;
+    var d = el('detail');
+    d.classList.add('switching');
+    openDetail(navSeq[n], 'swap', navSeq);
+    setTimeout(function(){ d.classList.remove('switching'); }, 200);
+  }
+  el('dprev').addEventListener('click', function(){ gotoSeq(-1); });
+  el('dnext').addEventListener('click', function(){ gotoSeq(1); });
+  (function(){
+    var d = el('detail'), x0 = 0, y0 = 0, t0 = 0, on = false;
+    d.addEventListener('touchstart', function(e){
+      if (e.touches.length !== 1) return;
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); on = true;
+    }, { passive:true });
+    d.addEventListener('touchend', function(e){
+      if (!on) return; on = false;
+      var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Date.now() - t0 > 900) return;
+      if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      gotoSeq(dx > 0 ? 1 : -1);
+    }, { passive:true });
+    document.addEventListener('keydown', function(e){
+      if (!el('detail').classList.contains('open')) return;
+      if (e.key === 'ArrowRight') gotoSeq(1);
+      if (e.key === 'ArrowLeft') gotoSeq(-1);
+    });
+  })();
   el('back').addEventListener('click', closeDetail);
   el('scrim').addEventListener('click', closeDetail);
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDetail(); });
