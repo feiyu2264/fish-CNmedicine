@@ -524,7 +524,7 @@
   <div class="sheet-mask" id="sheetMask"></div>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-label="设置">
     <div class="sheet-h"><b>设置</b><button class="sheet-x" id="sheetX" aria-label="关闭">×</button></div>
-    <div class="sheet-row"><span>版本</span><b id="verText">v1.7.2</b></div>
+    <div class="sheet-row"><span>版本</span><b id="verText">v1.7.3</b></div>
     <div class="sheet-row"><span>内容</span><b>321 味 · 73 组对照</b></div>
     <div class="upd" id="updBox">检查一下有没有新版本</div>
     <button class="btn-main" id="updBtn" hidden>检查更新</button>
@@ -549,7 +549,7 @@
   function lkind(k){ return LK.indexOf(k) >= 0 ? k : '其他'; }
   function lgroup(k){ var v = lkind(k); return (v === '专药' || v === '主药') ? '其他' : v; }
   var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all', lk:'all' };
-  var APP_VER = '1.7.2', APP_CODE = 10;
+  var APP_VER = '1.7.3', APP_CODE = 11;
   var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
   var APK_URL = DL_BASE + 'zhongyao-latest.apk';  // 固定文件名，更新时覆盖同名文件即可
   var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();

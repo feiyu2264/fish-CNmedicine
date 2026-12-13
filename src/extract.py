@@ -1019,6 +1019,12 @@ def main():
                 report.append(f"NO-EFFECT {no} {h['name']}")
             if not h["taste"]:
                 report.append(f"NO-NATURE {no} {h['name']}")
+    # 课件里的药物标题和教学大纲不完全一致，以课件标题为准（大纲只是等级来源）
+    NAME_FIX = {"紫苏": "紫苏叶"}
+    for h in herbs:
+        if h["name"] in NAME_FIX:
+            h["name"] = NAME_FIX[h["name"]]
+
     with open(r".\herbs.json", "w", encoding="utf-8") as f:
         json.dump(herbs, f, ensure_ascii=False, indent=1)
     with open(r".\report.txt", "w", encoding="utf-8") as f:
