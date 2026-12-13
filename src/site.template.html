@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F7F3EC">
+<title>中药学</title>
+<style>
+  :root{
+    --paper:#F7F3EC; --card:#FFFFFF; --line:#EAE2D4; --line-2:#F1EADC;
+    --ink:#2B2A26; --ink-2:#6B665C; --ink-3:#9A9386;
+    --green:#2E5549; --green-soft:#E7EEE9;
+    --red:#A63D2F; --red-soft:#F6E7E3;
+    --amber:#A9762A; --amber-soft:#F7EFDF;
+    --gray:#6E7B72; --gray-soft:#EDEFEC;
+    --radius:16px;
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body.detail-open{overflow:hidden}
+  body{
+    background:#E9E3D7; color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Source Han Sans SC",sans-serif;
+    font-size:15px; line-height:1.5;
+    overscroll-behavior-y:none;
+  }
+  .app{
+    max-width:460px; margin:0 auto; min-height:100%;
+    background:var(--paper); position:relative; overflow:hidden;
+    box-shadow:0 0 40px rgba(60,45,20,.12);
+  }
+  /* ---------- header ---------- */
+  header{
+    position:sticky; top:0; z-index:20;
+    background:rgba(247,243,236,.94);
+    -webkit-backdrop-filter:saturate(1.4) blur(14px); backdrop-filter:saturate(1.4) blur(14px);
+    border-bottom:1px solid var(--line);
+    padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 10px;
+  }
+  .topline{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .acts{display:flex; align-items:center; gap:8px; flex:none}
+  .gear{
+    width:34px; height:34px; padding:7px; flex:none;
+    background:#fff; border:1px solid #E4DED2; border-radius:10px;
+    color:var(--ink-2); cursor:pointer;
+    transition:transform .12s ease, box-shadow .16s ease, background .16s ease;
+  }
+  .gear svg{width:100%; height:100%; display:block}
+  .gear:hover{box-shadow:0 2px 8px rgba(31,107,79,.14); color:var(--green)}
+  .gear:active{transform:scale(.93)}
+  .dlb{
+    font-size:12.5px; padding:7px 12px; border-radius:999px; text-decoration:none;
+    background:var(--green); color:#fff; letter-spacing:.02em;
+    box-shadow:0 2px 8px rgba(31,107,79,.22);
+  }
+  .dlb:active{transform:scale(.96)}
+  .brand{display:flex; align-items:baseline; gap:8px}
+  .brand h1{
+    margin:0; font-size:19px; letter-spacing:.06em; font-weight:700;
+    font-family:"Songti SC","Noto Serif SC",serif;
+  }
+  .brand .cnt{font-size:12px; color:var(--ink-3); letter-spacing:.02em}
+  .search{
+    margin-top:10px; position:relative;
+  }
+  .search input{
+    width:100%; height:42px; border-radius:12px; border:1px solid var(--line);
+    background:#FFFDF8; padding:0 36px 0 36px; font-size:14px; color:var(--ink);
+    outline:none; transition:border-color .18s, box-shadow .18s;
+  }
+  .search input::placeholder{color:var(--ink-3)}
+  .search input:focus{border-color:var(--green); box-shadow:0 0 0 3px rgba(46,85,73,.10); background:#fff}
+  .search .ico{position:absolute; left:12px; top:12px; width:18px; height:18px; color:var(--ink-3); pointer-events:none}
+  .search .clr{
+    position:absolute; right:8px; top:8px; width:26px; height:26px; border:0; border-radius:50%;
+    background:var(--line-2); color:var(--ink-2); font-size:15px; line-height:1; display:none;
+    align-items:center; justify-content:center;
+  }
+  .search.has .clr{display:flex}
+  .levels{display:flex; gap:8px; margin-top:10px}
+  .lv{
+    flex:1; -webkit-appearance:none; appearance:none; border:1px solid var(--line);
+    background:#FFFDF8; color:var(--ink-2); border-radius:11px; padding:7px 0 6px;
+    font-size:13px; line-height:1.2; font-family:inherit; position:relative; transition:.16s;
+  }
+  .lv b{display:block; font-size:13px; font-weight:600}
+  .lv span{display:block; font-size:10px; opacity:.7; margin-top:1px; font-variant-numeric:tabular-nums}
+  .lv.on{background:var(--green); border-color:var(--green); color:#fff; box-shadow:0 4px 10px rgba(46,85,73,.18)}
+  .lv.on span{opacity:.85}
+  /* ---------- tabs ---------- */
+  .tabs{
+    display:flex; gap:4px; margin-top:10px; padding:4px;
+    background:#EFE9DD; border-radius:12px;
+  }
+  .tab{
+    flex:1; border:0; background:none; font-family:inherit; font-size:13.5px;
+    color:var(--ink-2); padding:7px 0; border-radius:9px;
+    transition:background .22s ease, color .22s ease, transform .12s ease;
+    cursor:pointer;
+  }
+  .tab:active{transform:scale(.97)}
+  .tab.on{background:var(--green); color:#F6F2E7; font-weight:600}
+
+  /* ---------- 区分 ---------- */
+  .subsel[hidden]{display:none}
+  .subsel{display:flex;gap:6px;padding:0 0 10px;overflow:auto;scrollbar-width:none}
+  .subsel::-webkit-scrollbar{display:none}
+  .ssel{flex:0 0 auto;height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#5A6660;font-size:12.5px;font-weight:600;transition:.15s}
+  .ssel.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .ssel b{font-weight:600;margin-left:4px;opacity:.75}
+  .dk{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;vertical-align:1px;letter-spacing:.2px}
+  .dk-diff{background:#E8F0E9;color:#3C6650}
+  .dk-common{background:#F4EBDF;color:#8A6234}
+  .dist{padding:14px 16px calc(40px + var(--safe-b))}
+  .dcard{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:14px 14px 6px; margin-bottom:11px;
+    box-shadow:0 1px 2px rgba(60,45,20,.05);
+    animation:rise .42s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .dmeta{font-size:11.5px; color:var(--ink-3); letter-spacing:.01em}
+  .dnames{
+    font-family:"Songti SC","SimSun",serif; font-size:16.5px; font-weight:700;
+    color:var(--ink); margin:3px 0 10px; letter-spacing:.01em;
+  }
+  .dsame{
+    background:#F5F0E3; border-radius:10px; padding:9px 11px; margin-bottom:6px;
+    font-size:13.5px; line-height:1.72; color:#4C4740;
+  }
+  .dsame b, .dtxt b{
+    display:inline-block; font-size:10.5px; font-weight:700; font-style:normal;
+    padding:1px 6px; border-radius:6px; margin-right:6px; vertical-align:1.5px;
+    letter-spacing:.04em;
+  }
+  .dsame b{background:#E4DCC7; color:#6B5D3C}
+  .dtxt b{background:var(--green-soft); color:var(--green)}
+  .ditem{display:flex; gap:9px; align-items:flex-start; padding:8px 0; border-top:1px dashed var(--line)}
+  .ditem:first-of-type{border-top:0}
+  .dtxt{flex:1; font-size:13.5px; line-height:1.72; color:#4C4740; padding-top:1px}
+  .hlink{
+    flex:0 0 auto; display:inline-flex; align-items:center; gap:2px;
+    font-family:inherit; font-size:13.5px; font-weight:700;
+    color:var(--green); background:var(--green-soft);
+    border:1px solid #CFE0D4; border-radius:9px; padding:3px 8px;
+    cursor:pointer; text-decoration:none;
+    transition:background .18s ease, transform .12s ease, box-shadow .18s ease;
+  }
+  .hlink span{border-bottom:1.5px dotted rgba(46,85,73,.55); line-height:1.25}
+  .hlink i{font-style:normal; font-size:11px; opacity:.62; margin-left:1px}
+  .hlink:hover{background:#DDEAE0; box-shadow:0 1px 3px rgba(46,85,73,.12)}
+  .hlink:active{transform:scale(.94)}
+  .hlink:focus-visible{outline:2px solid var(--green); outline-offset:2px}
+
+  /* ---------- chapter rail ---------- */
+  .rail{
+    position:sticky; top:var(--head-h,132px); z-index:15;
+    background:linear-gradient(#F7F3EC 72%, rgba(247,243,236,0));
+    padding:6px 0 10px;
+  }
+  .rail-in{
+    display:flex; gap:8px; overflow-x:auto; padding:0 16px 4px;
+    scrollbar-width:none; -ms-overflow-style:none; overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch; cursor:grab;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 13px,#000 calc(100% - 24px),transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 13px,#000 calc(100% - 24px),transparent 100%);
+  }
+  .rail-in.dragging{cursor:grabbing}
+  .rail-in.dragging .ch{pointer-events:none}
+  .rail-in::-webkit-scrollbar{display:none}
+  .ch{
+    flex:0 0 auto; scroll-snap-align:start; appearance:none; border:1px solid var(--line);
+    background:#FFFDF8; color:var(--ink-2); border-radius:999px; padding:7px 13px;
+    font-size:13px; font-family:inherit; white-space:nowrap;
+    transition:background .22s, border-color .22s, color .22s, transform .16s;
+  }
+  .ch i{font-style:normal; font-size:11px; opacity:.55; margin-left:4px; font-variant-numeric:tabular-nums}
+  .ch:active{transform:scale(.96)}
+  .ch.on{background:var(--ink); border-color:var(--ink); color:#FFF9EE}
+  .ch.on i{opacity:.6}
+  /* ---------- list ---------- */
+  main{padding:0 0 calc(28px + var(--safe-b)); min-height:60vh}
+  .sec{padding:0 16px}
+  @keyframes rise{from{opacity:0; transform:translateY(9px)} to{opacity:1; transform:none}}
+  .sec-h{
+    display:flex; align-items:center; gap:8px;
+    animation:rise .4s cubic-bezier(.22,1,.36,1) both;
+    padding:16px 2px 8px; font-size:13px; color:var(--ink-2); letter-spacing:.04em;
+  }
+  .sec-h::before{content:""; width:3px; height:14px; border-radius:2px; background:var(--green); opacity:.75}
+  .sec-h em{font-style:normal; margin-left:auto; font-size:11px; color:var(--ink-3)}
+  .herbs{display:flex; flex-direction:column; gap:8px; padding-bottom:4px}
+  .herb{
+    width:100%; text-align:left; appearance:none; font-family:inherit; cursor:pointer;
+    display:flex; align-items:center; gap:10px;
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:12px 12px 12px 14px;
+    transition:transform .18s cubic-bezier(.22,1,.36,1), border-color .2s, box-shadow .2s, background .2s;
+    animation:rise .42s cubic-bezier(.22,1,.36,1) both;
+  }
+  .herb:active{transform:scale(.985); border-color:#DCD2BE}
+  @media (hover:hover){ .herb:hover{border-color:#D8CDB8; box-shadow:0 6px 16px rgba(80,60,30,.06)} }
+  .h-main{flex:1; min-width:0}
+  .h-top{display:flex; align-items:center; gap:7px}
+  .h-name{
+    font-size:17px; font-weight:600; letter-spacing:.04em; color:var(--ink);
+    font-family:"Songti SC","Noto Serif SC",serif;
+  }
+  .h-eff{
+    margin-top:3px; font-size:12.5px; color:var(--ink-2); line-height:1.45;
+    display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .badge{
+    flex:0 0 auto; font-size:11px; line-height:1; padding:4px 7px 3px; border-radius:6px;
+    letter-spacing:.06em; font-weight:500;
+  }
+  .badge.掌握{color:var(--red); background:var(--red-soft)}
+  .badge.熟悉{color:var(--amber); background:var(--amber-soft)}
+  .badge.了解{color:var(--gray); background:var(--gray-soft)}
+  .chev{flex:0 0 auto; width:16px; height:16px; color:#C4BAa6}
+  .empty{padding:56px 24px; text-align:center; color:var(--ink-3); font-size:13.5px}
+  .empty b{display:block; font-size:30px; margin-bottom:10px; opacity:.35; font-weight:400}
+  /* ---------- detail ---------- */
+  .detail{
+    position:fixed; inset:0; z-index:40; background:var(--paper);
+    max-width:460px; margin:0 auto; transform:translateX(102%);
+    transition:transform .46s cubic-bezier(.16,1,.3,1), opacity .3s ease;
+    opacity:.35; will-change:transform;
+    display:flex; flex-direction:column; visibility:hidden;
+  }
+  .detail.open{transform:none; visibility:visible; opacity:1}
+  .scrim{
+    position:fixed; inset:0; z-index:39; background:rgba(40,32,20,.22);
+    opacity:0; pointer-events:none; transition:opacity .3s ease;
+    -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
+  }
+  .scrim.open{opacity:1; pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){
+    .herb,.sec-h{animation:none}
+    .detail{transition:opacity .2s ease}
+    .scrim{transition:opacity .2s ease}
+  }
+  .d-bar{
+    position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:6px;
+    padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;
+    background:rgba(247,243,236,.95);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .back{
+    appearance:none; border:0; background:transparent; padding:8px 6px; margin-right:2px;
+    color:var(--ink); display:flex; align-items:center; gap:2px; font-family:inherit; font-size:14px;
+  }
+  .d-bar .t{font-size:15px; font-weight:600; letter-spacing:.06em; font-family:"Songti SC",serif}
+  .d-body{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 16px calc(32px + var(--safe-b))}
+  .d-hero{padding:16px 2px 6px}
+  .d-name{display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+  .d-name h2{
+    margin:0; font-size:27px; letter-spacing:.08em; font-weight:700;
+    font-family:"Songti SC","Noto Serif SC",serif;
+  }
+  .d-path{margin-top:6px; font-size:12px; color:var(--ink-3); letter-spacing:.02em}
+  .kv{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .kv span{
+    font-size:12.5px; color:var(--green); background:var(--green-soft);
+    border-radius:8px; padding:5px 9px; letter-spacing:.02em;
+  }
+  .loc{border-color:#D9E4DA; background:linear-gradient(180deg,#F4F8F4,#FFFFFF 60%)}
+  .loc h3{color:var(--green)}
+  .loc .loc-t{
+    font-family:"Songti SC","Noto Serif SC",serif; font-size:15.5px; font-weight:600;
+    color:#2E5549; line-height:1.7; letter-spacing:.02em;
+  }
+  .loc .loc-t i{font-style:normal; opacity:.45; font-size:12px; margin-left:2px}
+  .block{
+    margin-top:14px; background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius); padding:14px 14px 12px;
+  }
+  .block h3{
+    margin:0 0 8px; font-size:12px; letter-spacing:.14em; color:var(--ink-3); font-weight:500;
+  }
+  .eff{
+    font-size:16.5px; line-height:1.7; letter-spacing:.03em; color:var(--ink);
+    font-family:"Songti SC","Noto Serif SC",serif;
+  }
+  .appx{display:flex; gap:10px; padding:9px 0; border-top:1px dashed var(--line-2)}
+  .appx:first-of-type{border-top:0; padding-top:0}
+  .appx .i{
+    flex:0 0 auto; width:19px; height:19px; margin-top:2px; border-radius:6px;
+    background:var(--green-soft); color:var(--green); font-size:11px; line-height:19px; text-align:center;
+    font-variant-numeric:tabular-nums;
+  }
+  .appx .c{min-width:0}
+  .appx .a-t{font-size:14.5px; font-weight:600; letter-spacing:.02em}
+  .appx .a-k{margin-top:2px; font-size:13px; color:var(--ink-2); line-height:1.55}
+  .appx .a-p{
+    margin-top:5px; font-size:12.5px; color:var(--green); background:#F4F7F4;
+    border-left:2px solid #CBDED4; border-radius:0 8px 8px 0; padding:5px 8px; line-height:1.5;
+  }
+  .text{font-size:14px; line-height:1.75; color:var(--ink-2)}
+  .note{
+    margin:14px 2px 0; font-size:11.5px; color:var(--ink-3); line-height:1.6; text-align:center;
+  }
+  .warn{color:var(--red)}
+  [hidden]{display:none !important}
+  body.sheet-open{overflow:hidden}
+  .detail.switching .d-body{opacity:.35}
+  .d-body{transition:opacity .18s ease}
+  .d-nav{display:flex; gap:6px; margin-left:auto}
+  .d-arrow{
+    width:32px; height:32px; line-height:1; font-size:20px;
+    background:#fff; border:1px solid #E4DED2; border-radius:9px; color:var(--ink-2);
+    cursor:pointer; padding:0 0 2px;
+  }
+  .d-arrow:active{transform:scale(.93)}
+  .d-arrow:hover{color:var(--green); border-color:#CFE3D6}
+
+  .sheet{position:fixed; inset:0; z-index:80; display:flex; align-items:flex-end; justify-content:center}
+  .sheet-mask{position:absolute; inset:0; background:rgba(28,24,18,.34); animation:fade .2s ease both}
+  .sheet-card{
+    position:relative; width:100%; max-width:460px; margin:0 auto;
+    background:#FBF8F2; border-radius:20px 20px 0 0; padding:16px 18px 22px;
+    box-shadow:0 -8px 30px rgba(28,24,18,.18);
+    animation:slideUp .26s cubic-bezier(.22,.8,.28,1) both;
+  }
+  .sheet-h{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px}
+  .sheet-h b{font-size:16px; letter-spacing:.04em}
+  .sheet-x{width:30px; height:30px; border:0; background:transparent; font-size:20px; color:#8A8175; cursor:pointer}
+  .sheet-row{display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px solid #EDE6DA; font-size:14px; color:#4A443B}
+  .sheet-row b{font-weight:600; color:var(--ink)}
+  .upd{margin:12px 0 4px; font-size:13px; color:#6B6355; line-height:1.5; min-height:20px}
+  .upd.ok{color:#1F6B4F}
+  .upd.new{color:#B4501E; font-weight:600}
+  .btn-main{
+    display:block; width:100%; margin-top:12px; padding:13px; border-radius:12px;
+    background:var(--green); color:#fff; font-size:15px; text-align:center; text-decoration:none;
+    border:0; cursor:pointer; letter-spacing:.04em;
+  }
+  .btn-main:active{transform:scale(.985)}
+  .btn-main[disabled]{opacity:.6}
+  .sheet-foot{margin-top:14px; text-align:center; font-size:12px; color:#A79D8C}
+  @keyframes slideUp{from{transform:translateY(24px); opacity:0} to{transform:none; opacity:1}}
+  @keyframes fade{from{opacity:0} to{opacity:1}}
+
+  .toast{
+    position:fixed; left:50%; bottom:calc(26px + var(--safe-b)); transform:translate(-50%,12px);
+    background:rgba(43,42,38,.92); color:#FFF9EE; font-size:13px; padding:9px 15px; border-radius:10px;
+    opacity:0; pointer-events:none; transition:.22s; z-index:60; white-space:nowrap;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header id="header">
+    <div class="topline">
+      <div class="brand">
+        <h1>中药学</h1>
+        <div class="cnt" id="cnt"></div>
+      </div>
+      <div class="acts">
+        <a class="dlb" id="dlb" href="#" hidden>下载 App</a>
+        <button class="gear" id="gear" aria-label="设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-v="list">按分类</button>
+      <button class="tab" data-v="dist">区分</button>
+    </div>
+    <div class="subsel" id="dsub" hidden>
+      <button class="ssel on" data-dk="all">全部</button>
+      <button class="ssel" data-dk="diff">鉴别用药</button>
+      <button class="ssel" data-dk="common">章末共性个性</button>
+    </div>
+    <div class="search" id="searchBox">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
+      <input id="q" type="search" placeholder="搜药名、功效、主治" autocomplete="off" enterkeyhint="search">
+      <button class="clr" id="clr" aria-label="清空">×</button>
+    </div>
+    <div class="levels" id="levels"></div>
+  </header>
+  <div class="rail"><div class="rail-in" id="rail"></div></div>
+  <main id="list"></main>
+  <section class="dist" id="dlist" hidden></section>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="detail" id="detail">
+  <div class="d-bar">
+    <button class="back" id="back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>返回
+    </button>
+    <div class="t">药物详情</div>
+    <div class="d-nav">
+      <button class="d-arrow" id="dprev" aria-label="上一味">‹</button>
+      <button class="d-arrow" id="dnext" aria-label="下一味">›</button>
+    </div>
+  </div>
+  <div class="d-body" id="dbody"></div>
+</div>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-mask" id="sheetMask"></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="设置">
+    <div class="sheet-h"><b>设置</b><button class="sheet-x" id="sheetX" aria-label="关闭">×</button></div>
+    <div class="sheet-row"><span>版本</span><b id="verText">v1.1</b></div>
+    <div class="sheet-row"><span>内容</span><b>321 味 · 73 组对照</b></div>
+    <div class="upd" id="updBox">检查一下有没有新版本</div>
+    <button class="btn-main" id="updBtn" hidden>检查更新</button>
+    <a class="btn-main" id="dlBtn" href="#" hidden>下载安卓版</a>
+    <div class="sheet-foot">资料摘自《中药学（1）十四五更新课件》</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script id="DATA" type="application/json">__DATA__</script>
+<script>
+(function(){
+  var DATA = JSON.parse(document.getElementById('DATA').textContent);
+  var HERBS = DATA.herbs, CHAPTERS = DATA.chapters, LEVELS = ['掌握','熟悉','了解'];
+  var HERBS_BY_NO = {}; HERBS.forEach(function(h){ HERBS_BY_NO[h.name] = h.no; });
+  var DIST = DATA.dist || [];
+  var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all' };
+  var APP_VER = '1.1', APP_CODE = 2;
+  var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
+  var APK_URL = DL_BASE + 'zhongyao-review-' + APP_VER + '.apk';
+  var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
+  var navSeq = [], navPos = -1, listSeq = [];
+
+  var el = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var CN = ['零','一','二','三','四','五','六','七','八','九','十'];
+  function cn(n){ n = n||0; if (n <= 10) return CN[n]; if (n < 20) return '十' + CN[n-10]; return '二十' + (n>20 ? CN[n-20] : ''); }
+  function toast(msg){ var t = el('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 1400); }
+
+  var counts = { '全部': HERBS.length, '掌握':0, '熟悉':0, '了解':0 };
+  HERBS.forEach(function(h){ counts[h.level] = (counts[h.level]||0)+1; });
+
+  function renderLevels(){
+    el('levels').innerHTML = ['全部'].concat(LEVELS).map(function(lv){
+      return '<button class="lv' + (state.level===lv?' on':'') + '" data-lv="' + lv + '"><b>' + lv + '</b><span>' + (counts[lv]||0) + ' 味</span></button>';
+    }).join('');
+  }
+  function renderRail(){
+    var items = [{k:'全部', n:HERBS.length}].concat(CHAPTERS.map(function(c){ return {k:c.name, n:c.n}; }));
+    el('rail').innerHTML = items.map(function(it){
+      return '<button class="ch' + (state.chapter===it.k?' on':'') + '" data-ch="' + esc(it.k) + '">' +
+             esc(it.k) + '<i>' + it.n + '</i></button>';
+    }).join('');
+  }
+  function match(h){
+    if (state.level !== '全部' && h.level !== state.level) return false;
+    if (state.chapter !== '全部' && h.chapter !== state.chapter) return false;
+    if (state.q){
+      var q = state.q.toLowerCase();
+      var hay = (h.name + ' ' + (h.effect||'') + ' ' + (h.taste||'') + ' ' +
+                 (h.apps||[]).map(function(a){ return a.t + ' ' + (a.k||''); }).join(' ')).toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  }
+  function renderList(){
+    var hits = HERBS.filter(match);
+    if (state.view === 'list') listSeq = hits.map(function(h){ return h.no; });
+    el('cnt').textContent = state.q || state.level !== '全部' || state.chapter !== '全部'
+      ? hits.length + ' / ' + HERBS.length + ' 味'
+      : HERBS.length + ' 味药';
+    if (!hits.length){
+      el('list').innerHTML = '<div class="empty"><b>无</b>换个关键词或筛选条件试试</div>';
+      return;
+    }
+    var html = '', lastCh = '', lastSec = '', n = 0;
+    var dl = function(){ return Math.min(n++, 12) * 22; };
+    hits.forEach(function(h){
+      if (h.chapter !== lastCh){
+        lastCh = h.chapter; lastSec = '';
+        var cc = hits.filter(function(x){ return x.chapter === h.chapter; }).length;
+        html += '<div class="sec"><div class="sec-h" style="padding-top:20px;animation-delay:' + dl() + 'ms">第' + cn(h.chno) + '章 · ' + esc(h.chapter) + '<em>' + cc + ' 味</em></div></div>';
+      }
+      if (h.section !== lastSec){
+        lastSec = h.section;
+        var sc = hits.filter(function(x){ return x.chapter === h.chapter && x.section === h.section; }).length;
+        html += '<div class="sec"><div class="sec-h" style="animation-delay:' + dl() + 'ms">' + esc(h.section) + '<em>' + sc + '</em></div><div class="herbs">';
+      }
+      html += '<button class="herb" data-i="' + h.no + '" style="animation-delay:' + dl() + 'ms">' +
+        '<div class="h-main"><div class="h-top"><span class="h-name">' + esc(h.name) + '</span>' +
+        '<span class="badge ' + h.level + '">' + h.level + '</span></div>' +
+        '<div class="h-eff">' + esc(h.effect || '课件未展开') + '</div></div>' +
+        '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>' +
+        '</button>';
+      var next = hits[hits.indexOf(h) + 1];
+      if (!next || next.section !== h.section || next.chapter !== h.chapter) html += '</div></div>';
+    });
+    el('list').innerHTML = html;
+  }
+  function herbHit(h){
+    if (state.level !== '全部' && h.level !== state.level) return false;
+    if (state.q){
+      var q = state.q.toLowerCase();
+      if ((h.name || '').toLowerCase().indexOf(q) < 0) return false;
+    }
+    return true;
+  }
+  function renderDsub(){
+    var c = { all: 0, diff: 0, common: 0 };
+    DIST.forEach(function(g){ c.all++; c[(g.kind || 'diff')]++; });
+    Array.prototype.forEach.call(el('dsub').children, function(b){
+      var k = b.dataset.dk, base = { all: '全部', diff: '鉴别用药', common: '共性个性' }[k];
+      b.innerHTML = base + '<b>' + c[k] + '</b>';
+      b.classList.toggle('on', state.dk === k);
+    });
+    el('dsub').hidden = state.view !== 'dist';
+  }
+
+  function renderDist(){
+    var groups = [], shown = 0;
+    DIST.forEach(function(g){
+      if (state.dk !== 'all' && (g.kind || 'diff') !== state.dk) return;
+      var rows = g.herbs.filter(function(x){
+        var h = HERBS[HERBS_BY_NO[x.name]];
+        if (!h) return false;
+        if (!herbHit(h)) return false;
+        if (state.q){
+          var q = state.q.toLowerCase();
+          var hay = (x.name + ' ' + x.same + ' ' + x.diff + ' ' + h.effect).toLowerCase();
+          if (hay.indexOf(q) < 0) return false;
+        }
+        return true;
+      });
+      if (rows.length >= 2){ groups.push({ g:g, rows:rows }); shown += rows.length; }
+    });
+    el('cnt').textContent = groups.length
+      ? groups.length + ' 组对比 · ' + shown + ' 味'
+      : '没有符合条件的对比';
+    if (!groups.length){
+      el('dlist').innerHTML = '<div class="empty"><b>无</b>换个关键词或等级试试</div>';
+      return;
+    }
+    var html = '', n = 0;
+    var dl = function(){ return Math.min(n++, 10) * 26; };
+    groups.forEach(function(it){
+      var g = it.g, rows = it.rows;
+      html += '<article class="dcard" style="animation-delay:' + dl() + 'ms">' +
+        '<div class="dmeta">第' + cn(HERBS[HERBS_BY_NO[rows[0].name]].chno) + '章 · ' +
+        esc(g.chapter) + ' · ' + esc(g.section) +
+        '<span class="dk ' + ((g.kind || 'diff') === 'common' ? 'dk-common' : 'dk-diff') + '">' +
+        ((g.kind || 'diff') === 'common' ? '共性/个性' : '同/异表') + '</span></div>' +
+        '<div class="dnames">' + rows.map(function(r){ return esc(r.name); }).join(' · ') + '</div>' +
+        '<div class="dsame"><b>相同</b>' + esc(rows[0].same || '课件本节未单列共性') + '</div>';
+      rows.forEach(function(r){
+        var h = HERBS[HERBS_BY_NO[r.name]];
+        html += '<div class="ditem">' +
+          '<button class="hlink" data-i="' + h.no + '" aria-label="打开' + esc(r.name) + '详情"><span>' +
+          esc(r.name) + '</span><i>↗</i></button>' +
+          '<div class="dtxt"><b>不同</b>' + esc(r.diff) + '</div></div>';
+      });
+      html += '</article>';
+    });
+    el('dlist').innerHTML = html;
+  }
+  function render(){
+    var dist = state.view === 'dist';
+    el('list').hidden = dist;
+    el('dlist').hidden = !dist;
+    document.querySelector('.rail').hidden = dist;
+    renderDsub();
+    if (dist) { renderDist(); } else { renderList(); }
+  }
+
+  function openDetail(no, via, seq){
+    via = via || 'push';
+    if (seq && seq.length) navSeq = seq;
+    navPos = navSeq.indexOf(no);
+    var h = HERBS[no];
+    var path = '第' + cn(h.chno) + '章 · ' + (h.chapter || '') + ' · ' + (h.section || '');
+    var html = '<div class="d-hero"><div class="d-name"><h2>' + esc(h.name) + '</h2>' +
+      '<span class="badge ' + h.level + '">' + h.level + '</span></div>' +
+      '<div class="d-path">' + esc(path) + (h.book ? ' · ' + esc(h.book) : '') + '</div>';
+    if (h.taste || h.meridian){
+      html += '<div class="kv">' + (h.taste ? '<span>' + esc(h.taste) + '</span>' : '') +
+              (h.meridian ? '<span>' + esc(h.meridian) + '</span>' : '') + '</div>';
+    }
+    html += '</div>';
+    if ((h.loc || []).length){
+      html += '<div class="block loc"><h3>定位</h3><div class="loc-t">' +
+        h.loc.map(function(x){ return esc(x); }).join('；') + '</div></div>';
+    }
+    if (h.effect) html += '<div class="block"><h3>功效</h3><div class="eff">' + esc(h.effect) + '</div></div>';
+    if ((h.apps||[]).length){
+      html += '<div class="block"><h3>应用</h3>';
+      h.apps.forEach(function(a, i){
+        html += '<div class="appx"><div class="i">' + (i+1) + '</div><div class="c">' +
+          '<div class="a-t">' + esc(a.t) + '</div>' +
+          (a.k ? '<div class="a-k">' + esc(a.k) + '</div>' : '') +
+          (a.p ? '<div class="a-p">配伍 · ' + esc(a.p) + '</div>' : '') +
+          '</div></div>';
+      });
+      html += '</div>';
+    }
+    if (h.usage) html += '<div class="block"><h3>用法用量</h3><div class="text">' + esc(h.usage) + '</div></div>';
+    if (h.caution) html += '<div class="block"><h3>使用注意</h3><div class="text warn">' + esc(h.caution) + '</div></div>';
+    if (!h.found){
+      html += '<div class="block"><h3>说明</h3><div class="text">课件中该药仅有大纲条目（' +
+              esc(h.chapter) + ' · ' + esc(h.section) + ' · ' + h.level + '），未展开具体内容，故此处不补写。</div></div>';
+    }
+    html += '<div class="note">资料摘自《中药学（1）十四五更新课件》，未补充教材之外的内容</div>';
+    el('dbody').innerHTML = html;
+    el('dbody').scrollTop = 0;
+    el('detail').classList.add('open');
+    document.body.classList.add('detail-open');
+    el('scrim').classList.add('open');
+    notifyNative(true);
+    // 进详情记一条历史，这样系统返回手势 / 浏览器后退是「回到上一页」而不是「退出」
+    var hash = '#' + no;
+    if (via === 'replace' || via === 'swap'){
+      if (location.hash !== hash) history.replaceState({ herb: no, own: false }, '', hash);
+    } else if (via !== 'none' && location.hash !== hash){
+      history.pushState({ herb: no, own: true }, '', hash);
+    }
+  }
+  function hideDetail(){
+    el('detail').classList.remove('open');
+    el('scrim').classList.remove('open');
+    document.body.classList.remove('detail-open');
+    notifyNative(false);
+  }
+  // 告诉安卓壳详情是否展开，返回键据此决定「收详情」还是「退应用」
+  function notifyNative(open){
+    try {
+      if (window.AppNative && window.AppNative.setOpen) window.AppNative.setOpen(open);
+    } catch (e) {}
+  }
+  function closeDetail(){
+    // 自己压进去的历史就退回去，保持历史栈干净
+    if (history.state && history.state.own){ history.back(); return; }
+    hideDetail();
+    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+  }
+  // 给安卓壳用：详情展开时接管返回键，返回 true 表示已处理
+  window.__appBack = function(){
+    if (!el('detail').classList.contains('open')) return false;
+    closeDetail();
+    return true;
+  };
+  window.__closeDetail = function(){ closeDetail(); };
+  // ——— 设置面板 / 版本 / 更新 ———
+  (function(){
+    el('verText').textContent = 'v' + APP_VER;
+    var box = el('updBox'), btn = el('updBtn'), dl = el('dlBtn'), dlb = el('dlb');
+    if (IS_APP){
+      dlb.hidden = true; dl.hidden = true; btn.hidden = false;
+      box.textContent = '当前版本 v' + APP_VER + '（' + APP_CODE + '）';
+    } else {
+      dlb.hidden = false; dlb.href = APK_URL;
+      btn.hidden = true; dl.hidden = false; dl.href = APK_URL;
+      dl.textContent = '下载安卓版 v' + APP_VER;
+      box.textContent = '网页版打开即最新；安卓版当前 v' + APP_VER;
+    }
+    function openSheet(open){
+      el('sheet').hidden = !open;
+      document.body.classList.toggle('sheet-open', open);
+    }
+    el('gear').addEventListener('click', function(){ openSheet(true); });
+    el('sheetMask').addEventListener('click', function(){ openSheet(false); });
+    el('sheetX').addEventListener('click', function(){ openSheet(false); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') openSheet(false); });
+
+    btn.addEventListener('click', function(){
+      var api = window.AppNative;
+      if (!api || !api.checkUpdate){
+        box.className = 'upd'; box.textContent = '当前环境不支持检查更新，请用安卓版';
+        return;
+      }
+      btn.disabled = true;
+      box.className = 'upd'; box.textContent = '正在检查…';
+      try { api.checkUpdate(); } catch (e){ box.textContent = '检查失败：' + e.message; }
+      setTimeout(function(){ btn.disabled = false; }, 2500);
+    });
+
+    window.__onUpdateInfo = function(info){
+      btn.disabled = false;
+      if (!info || info.error){
+        box.className = 'upd'; box.textContent = '检查失败' + (info && info.error ? '：' + info.error : '') + '，稍后再试';
+        return;
+      }
+      if (info.versionCode > APP_CODE){
+        box.className = 'upd new';
+        box.textContent = '发现新版本 v' + info.versionName + '，正在下载…';
+        try { window.AppNative.installApk(info.url); } catch (e){ box.textContent = '下载失败：' + e.message; }
+      } else {
+        box.className = 'upd ok';
+        box.textContent = '已是最新版本 v' + APP_VER;
+      }
+    };
+    window.__onUpdateState = function(text, isErr){
+      box.className = 'upd' + (isErr ? '' : ' ok');
+      box.textContent = text;
+    };
+  })();
+
+  window.addEventListener('popstate', function(){
+    var m = /^#(\d+)$/.exec(location.hash || '');
+    if (m && HERBS[+m[1]]) openDetail(+m[1], 'none');
+    else hideDetail();
+  });
+
+  el('dsub').addEventListener('click', function(e){
+    var b = e.target.closest('.ssel');
+    if (!b) return;
+    state.dk = b.dataset.dk;
+    renderDsub(); renderDist();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  el('tabs').addEventListener('click', function(e){
+    var b = e.target.closest('.tab'); if (!b) return;
+    state.view = b.dataset.v;
+    Array.prototype.forEach.call(el('tabs').children, function(x){ x.classList.toggle('on', x === b); });
+    render();
+    window.scrollTo({ top:0, behavior:'smooth' });
+  });
+
+  el('dlist').addEventListener('click', function(e){
+    var b = e.target.closest('.hlink'); if (!b) return;
+    var card = b.closest('.dcard');
+    var seq = card ? Array.prototype.map.call(card.querySelectorAll('.hlink'), function(x){ return +x.dataset.i; }) : null;
+    openDetail(+b.dataset.i, 'push', seq);
+  });
+
+  el('levels').addEventListener('click', function(e){
+    var b = e.target.closest('.lv'); if (!b) return;
+    state.level = b.dataset.lv; renderLevels(); render(); window.scrollTo({top:0, behavior:'smooth'});
+  });
+  el('rail').addEventListener('click', function(e){
+    var b = e.target.closest('.ch'); if (!b) return;
+    state.chapter = b.dataset.ch; renderRail(); render(); window.scrollTo({top:0, behavior:'smooth'});
+  });
+  el('list').addEventListener('click', function(e){
+    var b = e.target.closest('.herb'); if (!b) return; openDetail(+b.dataset.i);
+  });
+  function gotoSeq(dir){
+    if (!navSeq || navSeq.length < 2) return;
+    var p = navPos < 0 ? 0 : navPos;
+    var n = (p + dir + navSeq.length) % navSeq.length;
+    var d = el('detail');
+    d.classList.add('switching');
+    openDetail(navSeq[n], 'swap', navSeq);
+    setTimeout(function(){ d.classList.remove('switching'); }, 200);
+  }
+  el('dprev').addEventListener('click', function(){ gotoSeq(-1); });
+  el('dnext').addEventListener('click', function(){ gotoSeq(1); });
+  (function(){
+    var d = el('detail'), x0 = 0, y0 = 0, t0 = 0, on = false;
+    d.addEventListener('touchstart', function(e){
+      if (e.touches.length !== 1) return;
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); on = true;
+    }, { passive:true });
+    d.addEventListener('touchend', function(e){
+      if (!on) return; on = false;
+      var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Date.now() - t0 > 900) return;
+      if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      gotoSeq(dx > 0 ? 1 : -1);
+    }, { passive:true });
+    document.addEventListener('keydown', function(e){
+      if (!el('detail').classList.contains('open')) return;
+      if (e.key === 'ArrowRight') gotoSeq(1);
+      if (e.key === 'ArrowLeft') gotoSeq(-1);
+    });
+  })();
+  el('back').addEventListener('click', closeDetail);
+  el('scrim').addEventListener('click', closeDetail);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDetail(); });
+
+  var q = el('q'), sb = el('searchBox');
+  q.addEventListener('input', function(){
+    state.q = q.value.trim(); sb.classList.toggle('has', !!q.value); render();
+  });
+  el('clr').addEventListener('click', function(){ q.value=''; state.q=''; sb.classList.remove('has'); render(); q.focus(); });
+
+  // 章节栏：滚轮转横向、按住拖动、边界回弹
+  (function(){
+    var r = el('rail');
+    r.addEventListener('wheel', function(e){
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      if (r.scrollWidth <= r.clientWidth) return;
+      r.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }, {passive:false});
+
+    var down = false, sx = 0, sl = 0, moved = false;
+    r.addEventListener('pointerdown', function(e){
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      down = true; moved = false; sx = e.clientX; sl = r.scrollLeft;
+      r.classList.add('dragging');
+      try { r.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    r.addEventListener('pointermove', function(e){
+      if (!down) return;
+      var dx = e.clientX - sx;
+      if (Math.abs(dx) > 5) moved = true;
+      r.scrollLeft = sl - dx;
+    });
+    function up(){
+      if (!down) return;
+      down = false;
+      r.classList.remove('dragging');
+      // 拖动结束后重置标记，避免吞掉点击
+      setTimeout(function(){ moved = false; }, 30);
+    }
+    r.addEventListener('pointerup', up);
+    r.addEventListener('pointercancel', up);
+    window.addEventListener('pointerup', up);
+    r.addEventListener('click', function(e){
+      if (moved){ e.stopPropagation(); e.preventDefault(); }
+    }, true);
+  })();
+
+  // 让章节栏吸顶位置跟随头部实际高度
+  function syncHead(){ document.documentElement.style.setProperty('--head-h', el('header').offsetHeight + 'px'); }
+  window.addEventListener('resize', syncHead);
+
+  // 支持 ?lv=掌握&ch=解表药&q=麻黄 直接带筛选进入
+  var sp = new URLSearchParams(location.search || '');
+  if (['掌握','熟悉','了解','全部'].indexOf(sp.get('lv')) >= 0) state.level = sp.get('lv');
+  if (sp.get('ch')) state.chapter = sp.get('ch');
+  if (sp.get('q')) { state.q = sp.get('q'); q.value = state.q; sb.classList.toggle('has', true); }
+  if (['all', 'diff', 'common'].indexOf(sp.get('dk')) >= 0) state.dk = sp.get('dk');
+  if (sp.get('v') === 'dist'){
+    state.view = 'dist';
+    Array.prototype.forEach.call(el('tabs').children, function(x){ x.classList.toggle('on', x.dataset.v === 'dist'); });
+  }
+
+  renderLevels(); renderRail(); render(); syncHead();
+
+  // 支持 #12 直达某味药详情
+  var m = /^#(\d+)$/.exec(location.hash || '');
+  if (m && HERBS[+m[1]]) openDetail(+m[1], 'replace');
+})();
+</script>
+</body>
+</html>
