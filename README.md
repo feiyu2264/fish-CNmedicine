@@ -140,6 +140,21 @@ window.ZY_CONFIG = { api: 'http://192.168.1.10:8787' };   // 留空 = 纯静态
 - 填了 api：启动时 `GET /api/ping` 上报安装（每天一次），反馈 `POST /api/feedback`，公告优先 `GET /api/announcements`
 - 没填：安装与反馈不上报，公告和版本记录走 GitHub Pages 的 `data/*.json`
 
+## 只有本机时怎么连（1.7 起）
+
+没有云服务器也能用：电脑当服务端，手机同 Wi-Fi 直连。
+
+1. 电脑双击 `admin\zhongyao-admin.exe`，界面上会显示「服务已启动：http://电脑IP:8787」
+   - Windows 弹防火墙提示时选「允许专用网络」；没弹就手动放行 8787
+   - 端口被占用就在设置里换端口，`AdminTool.cs` 顶部 `Cfg.Port` 可改
+2. 手机装 1.7 的 APK，进「设置 → 对接地址」，填 `http://电脑IP:8787`，点保存
+   - 模拟器访问宿主机用 `http://10.0.2.2:8787`
+3. 之后打开 App 会每天报一次安装（管理端「安装设备」+1），反馈直接进管理端列表，公告优先从管理端拉
+
+安卓 9 起默认禁明文 HTTP，1.7 的 APK 已经在 manifest 里开了 `usesCleartextTraffic`，填 http 地址不用再配证书。
+
+改地址不用重新打包：地址存在 `localStorage['zy.api']`，清空保存就回到纯离线。
+
 ## 已知说明
 
 - 课件里个别「使用注意」后面附了医案原文，提取时按禁忌类句子截断，只保留用药禁忌部分
