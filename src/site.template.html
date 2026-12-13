@@ -413,18 +413,6 @@
   /* 配伍里的药名链接 */
   .hl{color:var(--jade); border-bottom:1px dashed rgba(31,107,79,.45); font-weight:600; cursor:pointer; padding:0 1px}
   .hl:active{background:rgba(31,107,79,.10); border-radius:3px}
-  /* 右下角固定反馈入口 */
-  .fab{position:fixed; right:16px; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); width:52px; height:52px;
-    border-radius:50%; border:0; background:var(--jade); color:#fff; box-shadow:0 8px 20px rgba(31,107,79,.30);
-    z-index:70; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .14s}
-  .fab:active{transform:scale(.94)}
-  .fb-ta{width:100%; box-sizing:border-box; height:116px; border:1px solid var(--line); border-radius:12px;
-    padding:10px 12px; font:inherit; color:var(--ink); background:#fff; resize:none; outline:none}
-  .fb-ta:focus{border-color:var(--jade)}
-  .fb-in{width:100%; box-sizing:border-box; height:40px; margin-top:8px; border:1px solid var(--line); border-radius:12px;
-    padding:0 12px; font:inherit; color:var(--ink); background:#fff; outline:none}
-  .fb-in:focus{border-color:var(--jade)}
-  .fb-st{min-height:18px; margin:8px 0 10px; font-size:12.5px; color:#8A8175; line-height:1.5}
   .log-wrap{max-height:62vh; overflow:auto; -webkit-overflow-scrolling:touch}
   .log-sec{margin-bottom:16px}
   .log-sec h4{margin:0 0 6px; font-size:12px; color:#8A8175; font-weight:600; letter-spacing:.08em}
@@ -511,25 +499,6 @@
     </div>
   </div>
 </div>
-
-  <!-- 右下角固定反馈入口 -->
-  <button class="fab" id="fab" aria-label="反馈">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4.3-1L3 20l1.2-4.2A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/>
-    </svg>
-  </button>
-
-  <!-- 反馈 -->
-  <div class="sheet" id="fbSheet" hidden>
-    <div class="sheet-mask" id="fbMask"></div>
-    <div class="sheet-card" role="dialog" aria-modal="true" aria-label="反馈">
-      <div class="sheet-h"><b>反馈</b><button class="sheet-x" id="fbX" aria-label="关闭">×</button></div>
-      <textarea class="fb-ta" id="fbText" placeholder="哪里不好用、哪里写错了，直接说"></textarea>
-      <input class="fb-in" id="fbContact" placeholder="联系方式（可选，方便回复）">
-      <div class="fb-st" id="fbStatus"></div>
-      <button class="btn-main" id="fbSend">提交</button>
-    </div>
-  </div>
 
   <!-- 使用者日志 -->
   <div class="sheet" id="logSheet" hidden>
@@ -1165,32 +1134,6 @@
     if (!isNaN(no) && HERBS[no]){ navSeq = listSeq.slice(); openDetail(no, 'swap'); }
   });
 
-  // ================= 反馈 =================
-  (function(){
-    function openFb(o){
-      el('fbSheet').hidden = !o;
-      document.body.classList.toggle('sheet-open', o);
-      if (o){ el('fbStatus').textContent = ''; }
-    }
-    el('fab').addEventListener('click', function(){ openFb(true); });
-    el('fbMask').addEventListener('click', function(){ openFb(false); });
-    el('fbX').addEventListener('click', function(){ openFb(false); });
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') openFb(false); });
-
-    el('fbSend').addEventListener('click', function(){
-      var txt = el('fbText').value.trim();
-      var contact = el('fbContact').value.trim();
-      var st = el('fbStatus');
-      if (txt.length < 2){ st.textContent = '多写几个字吧'; return; }
-      var full = txt + (contact ? '  联系方式：' + contact : '') + '  （v' + APP_VER + '）';
-      var copied = false;
-      try { navigator.clipboard.writeText(full); copied = true; } catch(e){}
-      st.textContent = copied
-        ? '内容已复制，直接发给作者就行'
-        : '复制失败，手动复制一下上面的内容发给作者';
-      if (copied) setTimeout(function(){ openFb(false); }, 1600);
-    });
-  })();
 
   // ================= 使用日志 =================
   (function(){
