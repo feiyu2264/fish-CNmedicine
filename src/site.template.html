@@ -351,6 +351,7 @@
     cursor:pointer; padding:0 0 2px;
   }
   .d-arrow:active{transform:scale(.93)}
+  .detail.navoff .d-nav{visibility:hidden}
   .d-arrow:hover{color:var(--green); border-color:#CFE3D6}
 
   .sheet{position:fixed; inset:0; z-index:80; display:flex; align-items:flex-end; justify-content:center}
@@ -491,6 +492,12 @@
   .qopt.bad{border-color:#E0B1A6; background:#FBEDE9}
   .qopt.bad .k{background:var(--red); color:#fff}
   .qopt[disabled]{cursor:default}
+  .qopt .qt{display:flex; flex-direction:column; gap:4px; min-width:0}
+  .qopt .qtx{word-break:break-word}
+  .qopt .qnote{font-size:11.5px; line-height:1.45; color:var(--ink-3); word-break:break-word}
+  .qopt .qnote:empty{display:none}
+  .qopt.ok .qnote{color:#2F6E57}
+  .qopt.bad .qnote{color:#A8493A}
   .qopt.shake{animation:shake .32s ease}
   @keyframes shake{0%,100%{transform:none} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)}}
   .qwhy{margin-top:12px; padding:10px 12px; border-radius:10px; background:#F5F0E3; font-size:12.5px; line-height:1.65; color:#4C4740; animation:rise .24s ease both; word-break:break-word}
@@ -662,7 +669,7 @@
   function lkind(k){ return LK.indexOf(k) >= 0 ? k : '其他'; }
   function lgroup(k){ var v = lkind(k); return (v === '专药' || v === '主药') ? '其他' : v; }
   var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all', lk:'all' };
-  var APP_VER = '1.8.0', APP_CODE = 12;
+  var APP_VER = '1.8.1', APP_CODE = 13;
   var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
   var APK_URL = DL_BASE + 'zhongyao-latest.apk';  // 固定文件名，更新时覆盖同名文件即可
   var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
@@ -907,13 +914,24 @@
     }
   }
 
+  var baseSeq = [], baseNo = -1;
   function openDetail(no, via, seq, stack){
     via = via || 'push';
     if (stack && stack.length) dstack = stack.slice();
-    if (seq && seq.length) navSeq = seq.slice();
-    else if (listSeq.indexOf(no) > -1) navSeq = listSeq.slice();
-    else if (navSeq.indexOf(no) < 0) navSeq = HERBS.map(function(x){ return x.no; });
-    navPos = navSeq.indexOf(no);
+    // 从配伍链接点进来的药是「单独查看」：不参与当前列表的连续滑动
+    var navOff = (via === 'stack') || (dstack.length > 1 && via === 'none');
+    el('detail').classList.toggle('navoff', navOff);
+    if (navOff){
+      navSeq = [no]; navPos = 0;
+    } else {
+      if (seq && seq.length) navSeq = seq.slice();
+      else if (baseNo === no && baseSeq.length) navSeq = baseSeq.slice();
+      else if (listSeq.indexOf(no) > -1) navSeq = listSeq.slice();
+      else if (navSeq.indexOf(no) < 0) navSeq = HERBS.map(function(x){ return x.no; });
+      navPos = navSeq.indexOf(no);
+      if (via === 'swap') baseNo = no;
+      else if (via !== 'none'){ baseSeq = navSeq.slice(); baseNo = no; }
+    }
     var h = HERBS[no];
     var path = '第' + cn(h.chno) + '章 · ' + (h.chapter || '') + ' · ' + (h.section || '');
     var favOn = isFav(h.no);
@@ -1425,26 +1443,45 @@
     { k:'loc',      label:'定位',     get:function(h){ return (h.loc || []).join('；'); } },
     { k:'effect',   label:'功效',     get:function(h){ return h.effect || ''; } },
     { k:'apps',     label:'应用',     get:function(h){ return (h.apps || []).map(function(a){ return a.t; }).join('；'); }, apps:true },
-    { k:'pairs',    label:'配伍',     get:function(h){ return qPairs(h).join('；'); }, pairs:true },
+    { k:'pairs',    label:'配伍',     get:function(h){ return qPairs(h).map(function(x){ return x.raw; }).join('；'); }, pairs:true },
     { k:'caution',  label:'使用注意', get:function(h){ return h.caution || ''; } }
   ];
   function qnorm(s){
     return String(s == null ? '' : s).replace(/[\s，,。.；;：:、．·\-－—+＋（）()"'“”‘’《》【】\[\]\/]/g, '').toLowerCase();
   }
+  function qClip(s, n){
+    s = String(s == null ? '' : s);
+    return s.length > n ? s.slice(0, n) + '…' : s;
+  }
   function qPairs(h){
-    var out = [];
+    var out = [], seen = {};
     (h.apps || []).forEach(function(a){
+      var title = String(a.t || '');
       var p = String(a.p || '');
       if (!p) return;
-      p.split(/[；;]/).forEach(function(chunk){
-        chunk = chunk.replace(/^[^：:]{1,8}[：:]/, '').trim();
+      p.split(/[；;]/).forEach(function(raw0){
+        var chunk = raw0.trim();
         if (!chunk) return;
-        if (/[-－]/.test(chunk)){ out.push(chunk); return; }
-        if (!/[+＋]/.test(chunk)) return;
-        chunk = chunk.replace(/^单用[，,]?或?/, '').trim();
-        if (!/[+＋]/.test(chunk) || /复方|随证|根据/.test(chunk)) return;
-        chunk = chunk.replace(/^[+＋]/, '').trim();
-        if (chunk) out.push(chunk);
+        var sub = '';
+        var mm = chunk.match(/^([^：:]{1,8})[：:]/);
+        if (mm && !/[-－+＋]/.test(mm[1])){ sub = mm[1].trim(); chunk = chunk.slice(mm[0].length).trim(); }
+        if (!chunk) return;
+        var raw = '';
+        if (/[-－]/.test(chunk)) raw = chunk;
+        else if (/[+＋]/.test(chunk)){
+          var c2 = chunk.replace(/^单用[，,]?或?/, '').trim();
+          if (!/[+＋]/.test(c2) || /复方|随证|根据/.test(c2)) return;
+          raw = c2.replace(/^[+＋]/, '').trim();
+        }
+        if (!raw) return;
+        var norm = qnorm(raw);
+        if (!norm) return;
+        var key = norm + '|' + title + '|' + sub;
+        if (seen[key]) return;
+        seen[key] = 1;
+        var drugs = qDrugs(raw);
+        if (drugs.indexOf(h.name) < 0) drugs.unshift(h.name);
+        out.push({ raw: raw, norm: norm, title: title, sub: sub, drugs: drugs });
       });
     });
     return out;
@@ -1465,20 +1502,13 @@
     QZFIELDS.forEach(function(f){ qVal[f.k] = {}; qValIndex[f.k] = {}; });
     HERBS.forEach(function(h){
       QZFIELDS.forEach(function(f){
-        var raw = f.get(h);
-        if (!raw) return;
         if (f.pairs){
-          var arr = [];
-          qPairs(h).forEach(function(ch){
-            var n = qnorm(ch);
-            if (!n || arr.some(function(x){ return x.norm === n; })) return;
-            var drugs = qDrugs(ch);
-            if (drugs.indexOf(h.name) < 0) drugs.unshift(h.name);
-            arr.push({ raw: ch, norm: n, drugs: drugs });
-          });
-          qVal.pairs[h.no] = arr;
+          var arr = qPairs(h);
+          if (arr.length) qVal.pairs[h.no] = arr;
           return;
         }
+        var raw = f.get(h);
+        if (!raw) return;
         var n = qnorm(raw);
         if (!n) return;
         var v = { raw: raw, norm: n };
@@ -1499,11 +1529,33 @@
     }
     return a;
   }
-  function qFinish(correct, wrongArr){
-    var opts = [{ d: correct, ok: true }].concat(wrongArr.map(function(x){ return { d: x, ok: false }; }));
+  function qOpt(d, owner, title, sub){
+    return { d: d, owner: owner, title: title || '', sub: sub || '', ok: false };
+  }
+  function qFinish(correctOpt, wrongArr){
+    correctOpt.ok = true;
+    var opts = [correctOpt].concat(wrongArr);
     opts = qshuffle(opts);
     var ci = 0; opts.forEach(function(o, i){ if (o.ok) ci = i; });
     return { options: opts, correct: ci };
+  }
+  // 选错时每个选项下的短备注
+  function qNote(opt, q){
+    if (opt.ok) return '✓ 正确答案';
+    var y = HERBS[opt.owner] || {};
+    if (q.dir === 'fwd'){
+      if (q.field === 'pairs'){
+        if (opt.owner === q.herb){
+          return '这是本药另一条配伍' + (opt.title ? '（治「' + qClip(opt.title, 8) + '」）' : '');
+        }
+        return '出自「' + y.name + '」' + (opt.title ? '治「' + qClip(opt.title, 8) + '」' : '') + '的配伍';
+      }
+      return '出自「' + y.name + '」的' + q.label;
+    }
+    if (q.field === 'pairs') return '「' + y.name + '」没有这组配伍';
+    var v = qVal[q.field][y.no];
+    if (!v) return '「' + y.name + '」没有' + q.label + '记载';
+    return '「' + y.name + '」的' + q.label + '：' + qClip(v.raw, 16);
   }
   function qMakeFwd(h, f){
     var no = h.no;
@@ -1526,10 +1578,10 @@
       } else {
         if (v.norm.indexOf(val.norm) >= 0 || val.norm.indexOf(v.norm) >= 0) continue;
       }
-      used[v.norm] = true; out.push(v.raw);
+      used[v.norm] = true; out.push(qOpt(v.raw, x.no));
     }
     if (out.length < 3) return null;
-    var fin = qFinish(val.raw, out);
+    var fin = qFinish(qOpt(val.raw, no), out);
     return {
       herb: no, field: f.k, label: f.label, dir: 'fwd',
       prompt: '<span class="qtag">' + f.label + '</span><b>' + esc(h.name) + '</b> 的' + f.label + '是？',
@@ -1553,10 +1605,10 @@
       } else {
         if (v.norm.indexOf(val.norm) >= 0 || val.norm.indexOf(v.norm) >= 0) continue;
       }
-      if (out.indexOf(x.name) < 0) out.push(x.name);
+      if (!out.some(function(o){ return o.owner === x.no; })) out.push(qOpt(x.name, x.no));
     }
     if (out.length < 3) return null;
-    var fin = qFinish(h.name, out);
+    var fin = qFinish(qOpt(h.name, no), out);
     return {
       herb: no, field: f.k, label: f.label, dir: 'rev',
       prompt: '<span class="qtag">' + f.label + '</span><span class="qdir">看内容选药</span>' +
@@ -1578,32 +1630,54 @@
     });
     return QPAIR_OWNERS;
   }
+  // 同一味药同一适应症下有多条配伍且没有「表实：」这类小标签区分时，问「是哪组配伍」会有歧义，跳过
+  function qPairUsable(chunks, c){
+    var same = chunks.filter(function(x){ return x.title === c.title; });
+    if (same.length === 1) return true;
+    if (!c.sub) return false;
+    var sameSub = same.filter(function(x){ return x.sub === c.sub; });
+    if (sameSub.length > 1) return false;
+    return same.every(function(x){ return x === c || (x.sub && x.sub !== c.sub); });
+  }
   function qMakePairs(h, dir){
     var chunks = qVal.pairs[h.no] || [];
     if (!chunks.length) return null;
     if (dir === 'fwd'){
-      var c = chunks[Math.floor(Math.random() * chunks.length)];
-      var bad = {}; chunks.forEach(function(x){ bad[x.norm] = true; });
+      var usable = chunks.filter(function(c){ return qPairUsable(chunks, c); });
+      if (!usable.length) return null;
+      var c = usable[Math.floor(Math.random() * usable.length)];
+      var bad = {}; chunks.forEach(function(x){ bad[x.norm + '|' + x.title] = true; });
       var drugs = c.drugs.slice(); drugs.push(h.name);
       var pool = [];
-      qshuffle(HERBS).forEach(function(x){ (qVal.pairs[x.no] || []).forEach(function(p){ pool.push(p); }); });
+      qshuffle(HERBS).forEach(function(x){
+        (qVal.pairs[x.no] || []).forEach(function(p){
+          if (!p.drugs.length) return;
+          pool.push({ raw: p.raw, norm: p.norm, title: p.title, sub: p.sub, owner: x.no, drugs: p.drugs });
+        });
+      });
       pool = qshuffle(pool);
       var out = [], used = {};
+      used[c.norm] = true;
       for (var i = 0; i < pool.length && out.length < 3; i++){
         var it = pool[i];
-        if (bad[it.norm] || used[it.norm] || !it.drugs.length) continue;
+        if (used[it.norm] || it.owner === h.no) continue;
         var clash = false;
         for (var d = 0; d < it.drugs.length; d++){ if (drugs.indexOf(it.drugs[d]) >= 0){ clash = true; break; } }
         if (clash) continue;
-        used[it.norm] = true; out.push(it.raw);
+        used[it.norm] = true;
+        out.push(qOpt(it.raw, it.owner, it.title, it.sub));
       }
       if (out.length < 3) return null;
-      var fin = qFinish(c.raw, out);
+      var fin = qFinish(qOpt(c.raw, h.no, c.title, c.sub), out);
+      var qctx = '';
+      if (c.title) qctx = '治「' + esc(c.title) + '」' + (c.sub ? '，' + esc(c.sub) + '时' : '时');
+      else if (c.sub) qctx = esc(c.sub) + '时';
+      var wctx = (c.title ? '治「' + c.title + '」' : '') + (c.sub ? '（' + c.sub + '）' : '');
       return {
         herb: h.no, field: 'pairs', label: '配伍', dir: 'fwd',
-        prompt: '<span class="qtag">配伍</span><b>' + esc(h.name) + '</b> 应用中的一组配伍是？',
+        prompt: '<span class="qtag">配伍</span><b>' + esc(h.name) + '</b> ' + (qctx || '应用') + '的配伍是？',
         options: fin.options, correct: fin.correct,
-        why: '<b>' + esc(h.name) + '</b> · 配伍：' + esc(c.raw)
+        why: '<b>' + esc(h.name) + '</b>' + (wctx ? ' · ' + wctx : '') + ' · 配伍：' + esc(c.raw)
       };
     }
     var idx = qPairIndex();
@@ -1616,17 +1690,18 @@
       if (ch.drugs.indexOf(x.name) >= 0) return;
       var owns = qVal.pairs[x.no] || [];
       for (var k = 0; k < owns.length; k++){ if (owns[k].norm === ch.norm) return; }
-      out2.push(x.name);
+      out2.push(qOpt(x.name, x.no));
     });
     if (out2.length < 3) return null;
-    var fin2 = qFinish(h.name, out2);
+    var fin2 = qFinish(qOpt(h.name, h.no), out2);
     return {
       herb: h.no, field: 'pairs', label: '配伍', dir: 'rev',
       prompt: '<span class="qtag">配伍</span><span class="qdir">看内容选药</span>' +
               '<div class="qrev-t">『' + esc(ch.raw) + '』</div>' +
-              '<div class="qsub">这一组配伍见于哪味药的应用？</div>',
+              '<div class="qsub">' + (ch.title ? '治「' + esc(ch.title) + '」' : '') +
+              (ch.sub ? '（' + esc(ch.sub) + '）' : '') + '时的这组配伍，见于哪味药？</div>',
       options: fin2.options, correct: fin2.correct,
-      why: '<b>' + esc(h.name) + '</b> · 配伍：' + esc(ch.raw)
+      why: '<b>' + esc(h.name) + '</b>' + (ch.title ? ' · 治「' + esc(ch.title) + '」' : '') + ' · 配伍：' + esc(ch.raw)
     };
   }
   var qz = { levels:{}, chaps:{}, fav:false, dir:'mix', count:10, playing:false, finished:false,
@@ -1722,7 +1797,7 @@
       '<div class="qcard" id="qcard"><div class="qask">' + q.prompt + '</div><div class="qopts" id="qopts">';
     var keys = ['A','B','C','D'];
     q.options.forEach(function(o, i){
-      html += '<button class="qopt" data-i="' + i + '"><span class="k">' + keys[i] + '</span><span>' + esc(o.d) + '</span></button>';
+      html += '<button class="qopt" data-i="' + i + '"><span class="k">' + keys[i] + '</span><span class="qt"><span class="qtx">' + esc(o.d) + '</span><span class="qnote"></span></span></button>';
     });
     html += '</div><div id="qafter"></div></div>' +
       '<button class="qstart" id="qQuit" style="background:transparent;color:var(--ink-2);border:1px solid var(--line);box-shadow:none;height:42px;font-size:13.5px">退出本轮</button>';
@@ -1739,6 +1814,12 @@
       opts[k].disabled = true;
       if (q.options[k].ok) opts[k].classList.add('ok');
       if (k === i && !ok) opts[k].classList.add('bad', 'shake');
+    }
+    if (!ok){
+      for (var k2 = 0; k2 < opts.length; k2++){
+        var ne = opts[k2].querySelector('.qnote');
+        if (ne) ne.textContent = qNote(q.options[k2], q);
+      }
     }
     var pct = Math.round((qz.idx + 1) / qz.questions.length * 100);
     var bar = el('qbarIn'); if (bar) bar.style.width = pct + '%';
