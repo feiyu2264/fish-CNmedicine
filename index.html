@@ -560,6 +560,20 @@
   .wq{font-size:12.5px; color:var(--ink-2); margin-top:6px; line-height:1.55; word-break:break-word}
   .wa{font-size:12.5px; color:var(--ink-2); margin-top:3px}
   .wa em{font-style:normal; color:var(--green); font-weight:600}
+  .wrow{padding:0; background:transparent; border:0; border-radius:13px; position:relative; overflow:hidden}
+  .wbody{position:relative; background:#fff; border:1px solid var(--line); border-radius:13px; padding:11px 12px 16px;
+    transition:transform .18s cubic-bezier(.22,1,.36,1); touch-action:pan-y; cursor:pointer}
+  .wrow.open .wbody{transform:translateX(74px)}
+  .wdelrow{position:absolute; left:0; top:0; bottom:0; width:74px; border:0; border-radius:13px 0 0 13px;
+    background:#C0392B; color:#fff; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer}
+  .wfav{position:absolute; right:9px; bottom:8px; margin:0; width:32px; height:32px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:16px; line-height:1;
+    border:1px solid var(--line); background:#fff; color:#B9AE98; cursor:pointer}
+  .wfav.on{color:#B98420; border-color:#E6CDA0; background:#FFF8EA}
+  .wa{padding-right:40px}
+  .wqmeta{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:12px 0 10px}
+  .wqmeta .wqm{font-size:12px; color:var(--ink-3)}
+  .qwq-acts{display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap}
   @media (hover:hover){
     .qwf:hover{background:var(--green-soft)}
     .wbtab:hover{filter:brightness(.97)}
@@ -660,6 +674,15 @@
   </div>
   <div class="d-body" id="dbody"></div>
 </div>
+<div class="detail" id="wqDetail" style="z-index:46">
+  <div class="d-bar">
+    <button class="back" id="wqBack">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>返回
+    </button>
+    <div class="t">错题详情</div>
+  </div>
+  <div class="d-body" id="wqBody"></div>
+</div>
 <div class="sheet upd-dlg" id="updDlg" hidden>
   <div class="sheet-mask" id="updMask"></div>
   <div class="sheet-card upd-card" role="dialog" aria-modal="true" aria-label="发现新版本">
@@ -722,7 +745,7 @@
   function lkind(k){ return LK.indexOf(k) >= 0 ? k : '其他'; }
   function lgroup(k){ var v = lkind(k); return (v === '专药' || v === '主药') ? '其他' : v; }
   var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all', lk:'all' };
-  var APP_VER = '1.8.4', APP_CODE = 16;
+  var APP_VER = '1.8.5', APP_CODE = 17;
   var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
   var APK_URL = DL_BASE + 'zhongyao-latest.apk';  // 固定文件名，更新时覆盖同名文件即可
   var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
@@ -1210,6 +1233,8 @@
 
   window.addEventListener('popstate', function(){
     var st = history.state;
+    if (st && st.wq){ showWqDetail(st.wq); return; }
+    if (el('wqDetail').classList.contains('open')) hideWqDetail();
     if (st && st.herb != null && HERBS[st.herb]){
       dstack = (st.stack || [st.herb]).slice();
       openDetail(st.herb, st.solo ? 'solo' : 'none');
@@ -1788,9 +1813,11 @@
   function wbKey(r){ return r.n + '|' + r.f + '|' + r.d + '|' + (r.p || ''); }
   function wbFind(key){ for (var i = 0; i < wb.length; i++) if (wbKey(wb[i]) === key) return i; return -1; }
   function wbAdd(q){
-    var rec = { n: q.herb, f: q.field, d: q.dir, p: q.pairRaw || '', t: q.pairTitle || '', s: q.pairSub || '', ts: Date.now() };
+    var rec = { n: q.herb, f: q.field, d: q.dir, p: q.pairRaw || '', t: q.pairTitle || '', s: q.pairSub || '', ts: Date.now(),
+      snap: { label: q.label || '', prompt: q.prompt || '', chosen: q.chosen >= 0 ? q.chosen : 0,
+              options: (q.options || []).map(function(o){ return { d: o.d, ok: !!o.ok, owner: o.owner, title: o.title || '' }; }) } };
     var key = wbKey(rec), i = wbFind(key);
-    if (i >= 0) wb[i].ts = Date.now(); else wb.push(rec);
+    if (i >= 0){ wb[i].ts = rec.ts; wb[i].snap = rec.snap; } else wb.push(rec);
     saveArr(WB_KEY, wb);
     return key;
   }
@@ -2010,21 +2037,136 @@
         var dirTxt = r.d === 'fwd' ? '看药选内容' : '看内容选药';
         var desc = recDesc(r);
         html += '<div class="wrow" data-wk="' + esc(key) + '" style="animation-delay:' + Math.min(i, 10) * 22 + 'ms">' +
+          '<button class="wdelrow" data-wd="' + esc(key) + '" aria-label="删除错题">删除</button>' +
+          '<div class="wbody" data-wopen="' + esc(key) + '">' +
           '<div class="wtop"><button class="hlink" data-i="' + h.no + '" aria-label="打开' + esc(h.name) + '详情"><span>' + esc(h.name) + '</span><i>↗</i></button>' +
           '<span class="badge ' + h.level + '">' + h.level + '</span>' +
-          '<span class="wdir">' + esc((f ? f.label : '') + ' · ' + dirTxt) + '</span>' +
-          '<button class="wfav' + (favOn ? ' on' : '') + '" data-wf="' + esc(key) + '" aria-label="收藏错题">' + (favOn ? '★' : '☆') + '</button>' +
-          '<button class="wdel" data-wd="' + esc(key) + '" aria-label="移出错题本">×</button></div>' +
+          '<span class="wdir">' + esc((f ? f.label : '') + ' · ' + dirTxt) + '</span></div>' +
           '<div class="wq">题目：' + (r.d === 'fwd'
             ? esc(h.name) + ' 的' + esc(f ? f.label : '') + '是？'
             : (r.f === 'pairs' ? '『' + esc(desc) + '』见于哪味药？' : '『' + esc(desc) + '』是哪味药的' + esc(f ? f.label : '') + '？')) + '</div>' +
           '<div class="wa">答案：<em>' + esc(r.d === 'fwd' ? desc : h.name) + '</em></div>' +
-          '</div>';
+          '<button class="wfav' + (favOn ? ' on' : '') + '" data-wf="' + esc(key) + '" aria-label="收藏错题">' + (favOn ? '★' : '☆') + '</button>' +
+          '</div></div>';
       });
       html += '</div>';
     }
     el('quiz').innerHTML = html;
   }
+  // ===== 错题详情（做题时的原样） =====
+  function wqQuestionOf(rec){
+    if (rec.snap && rec.snap.options && rec.snap.options.length === 4){
+      var os = rec.snap.options.map(function(x){ return { d: x.d, ok: !!x.ok, owner: x.owner, title: x.title || '' }; });
+      return { herb: rec.n, field: rec.f, label: rec.snap.label || '', dir: rec.d,
+               pairRaw: rec.p, pairTitle: rec.t, pairSub: rec.s,
+               prompt: rec.snap.prompt || '', options: os, chosen: rec.snap.chosen == null ? -1 : rec.snap.chosen };
+    }
+    var h = HERBS[rec.n], f = QZBY[rec.f]; if (!h || !f) return null;
+    var q = (rec.d === 'fwd' ? qMakeFwd(h, f, rec) : qMakeRev(h, f, rec));
+    if (!q) return null;
+    q.chosen = -1; q.pairRaw = rec.p; q.pairTitle = rec.t; q.pairSub = rec.s;
+    return q;
+  }
+  function wqDetailHtml(q, key){
+    var keys = ['A','B','C','D'], chosen = q.chosen, answered = chosen >= 0;
+    var h = HERBS[q.herb], f = QZBY[q.field] || {};
+    var favOn = wbIsFav(key);
+    var out = '<div class="wqmeta"><button class="hlink" data-i="' + h.no + '"><span>' + esc(h.name) + '</span><i>↗</i></button>' +
+      '<span class="badge ' + h.level + '">' + h.level + '</span>' +
+      '<span class="wqm">' + esc((q.label || f.label || '') + ' · ' + (q.dir === 'fwd' ? '看药选内容' : '看内容选药')) + '</span></div>';
+    out += '<div class="qcard answered"><div class="qask">' + (q.prompt || '') + '</div><div class="qopts done">';
+    q.options.forEach(function(o, i){
+      var cls = 'qopt';
+      if (answered){ if (o.ok) cls += ' ok'; if (i === chosen && !o.ok) cls += ' bad'; }
+      else if (o.ok) cls += ' ok';
+      out += '<div class="' + cls + '"><span class="k">' + keys[i] + '</span><span class="qt"><span class="qtx">' + linkifyHerbsHtml(o.d) +
+             '</span><span class="qnote">' + linkifyHerbsHtml(qNote(o, q)) + '</span></span></div>';
+    });
+    var corr = null; q.options.forEach(function(o){ if (o.ok) corr = o; });
+    out += '</div><div class="qpool" style="margin-top:10px">正确答案：' + linkifyHerbsHtml(corr ? corr.d : '') +
+           (answered ? (q.options[chosen] && q.options[chosen].ok ? ' · 你答对了' : ' · 你选了 ' + keys[chosen]) : ' · 旧记录，未存作答位置') + '</div>';
+    out += '<div class="qwq-acts"><button class="qwf' + (favOn ? ' on' : '') + '" data-wf="' + esc(key) + '">' + (favOn ? '★ 已收藏错题' : '☆ 收藏错题') + '</button>' +
+           '<button class="qwbq" id="wqBack2">返回错题本</button></div></div>';
+    return out;
+  }
+  function showWqDetail(key){
+    var i = wbFind(key); if (i < 0) return false;
+    var q = wqQuestionOf(wb[i]);
+    if (!q){ toast('这道题暂时还原不了'); return false; }
+    el('wqBody').innerHTML = wqDetailHtml(q, key);
+    el('wqBody').scrollTop = 0;
+    el('wqDetail').classList.add('open');
+    document.body.classList.add('detail-open');
+    notifyNative(true);
+    return true;
+  }
+  function openWqDetail(key){
+    if (!showWqDetail(key)) return;
+    try { history.pushState({ wq: key, own: true }, '', '#wq=' + encodeURIComponent(key)); } catch(e){}
+  }
+  function hideWqDetail(){
+    el('wqDetail').classList.remove('open');
+    if (!el('detail').classList.contains('open')) document.body.classList.remove('detail-open');
+    notifyNative(el('detail').classList.contains('open'));
+  }
+  function closeWqDetail(){
+    if (history.state && history.state.wq){ history.back(); return; }
+    hideWqDetail();
+    if (location.hash.indexOf('#wq=') === 0) history.replaceState(history.state, '', location.pathname + location.search);
+  }
+  el('wqDetail').addEventListener('click', function(e){
+    var t = e.target; if (!t.closest) return;
+    if (t.closest('#wqBack') || t.closest('#wqBack2')){ closeWqDetail(); return; }
+    var hl = t.closest('.hlink');
+    if (hl){ var hno = +hl.dataset.i; if (!isNaN(hno) && HERBS[hno]){ hideWqDetail(); openDetail(hno, 'solo'); } return; }
+    var ql = t.closest('.ql');
+    if (ql){ var qno = +ql.dataset.i; if (!isNaN(qno) && HERBS[qno]){ hideWqDetail(); openDetail(qno, 'solo'); } return; }
+    var wf = t.closest('[data-wf]');
+    if (wf){ var wk = wf.dataset.wf, on = wbFav(wk); wf.classList.toggle('on', on); wf.textContent = on ? '★ 已收藏错题' : '☆ 收藏错题'; if (on) toast('已收藏这道错题'); return; }
+  });
+  // 错题卡片：右滑露出删除按钮
+  (function(){
+    var wg = { row: null, x0: 0, y0: 0, cur: 0, cur2: 0, drag: false };
+    function bodyOf(r){ return r && r.querySelector('.wbody'); }
+    function closeOthers(except){
+      [].slice.call(el('quiz').querySelectorAll('.wrow.open')).forEach(function(r){
+        if (r !== except){ r.classList.remove('open'); var b = bodyOf(r); if (b) b.style.transform = ''; }
+      });
+    }
+    el('quiz').addEventListener('pointerdown', function(e){
+      if (e.button != null && e.button !== 0) return;
+      var body = e.target.closest && e.target.closest('.wbody');
+      if (!body || (e.target.closest('button, a'))){ wg.row = null; return; }
+      wg.row = body.parentNode; wg.x0 = e.clientX; wg.y0 = e.clientY;
+      wg.cur = wg.row.classList.contains('open') ? 74 : 0; wg.cur2 = wg.cur; wg.drag = false;
+    });
+    el('quiz').addEventListener('pointermove', function(e){
+      if (!wg.row) return;
+      var dx = e.clientX - wg.x0, dy = e.clientY - wg.y0;
+      if (!wg.drag){
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+        wg.drag = true;
+        closeOthers(wg.row);
+        var b0 = bodyOf(wg.row); try { b0.setPointerCapture(e.pointerId); } catch(_){}
+      }
+      var nv = Math.max(0, Math.min(74, wg.cur + dx));
+      wg.cur2 = nv;
+      var b = bodyOf(wg.row); if (b){ b.style.transition = 'none'; b.style.transform = 'translateX(' + nv + 'px)'; }
+    });
+    function end(e){
+      if (!wg.row) return;
+      var row = wg.row, b = bodyOf(row);
+      if (wg.drag){
+        row.classList.toggle('open', wg.cur2 >= 37);
+        if (b){ b.style.transition = ''; b.style.transform = ''; }
+        row._swiped = Date.now();
+        if (e && e.cancelable) e.preventDefault();
+      }
+      wg.row = null; wg.drag = false; wg.cur2 = 0;
+    }
+    el('quiz').addEventListener('pointerup', end);
+    el('quiz').addEventListener('pointercancel', end);
+  })();
   // 选择题干 / 选项里的药名，答完题后包成可点链接（单独查看详情）
   var QHL_NAMES = null;
   function qhNames(){
@@ -2174,6 +2316,15 @@
     if (wd){ wbDel(wd.dataset.wd); renderWrongBook(); return; }
     var hl = t.closest('.hlink');
     if (hl){ var hno = +hl.dataset.i; if (!isNaN(hno) && HERBS[hno]) openDetail(hno, 'solo'); return; }
+    var wbd = t.closest('.wbody');
+    if (wbd){
+      var wrow = wbd.parentNode;
+      if (t.closest('button, a')) return;
+      if (wrow.classList.contains('open')){ wrow.classList.remove('open'); return; }
+      if (wrow._swiped && Date.now() - wrow._swiped < 400) return;
+      openWqDetail(wbd.dataset.wopen);
+      return;
+    }
     var opt = t.closest('.qopt');
     if (opt){ qzAnswer(+opt.dataset.i); return; }
     if (t.closest('#qPrev')){

@@ -1,10 +1,10 @@
 {
-  "versionCode": 16,
-  "versionName": "1.8.4",
+  "versionCode": 17,
+  "versionName": "1.8.5",
   "url": "https://feiyu2264.github.io/fish-CNmedicine/apk/zhongyao-latest.apk",
   "notes": [
-    "优化：总分类、次分类统一为折叠展开，收起时全部隐藏，已选分类保留",
-    "优化：题库来源里不再放查看错题本按钮",
-    "优化：作答后不再显示答对了/答错了提示块，选项原因直接标在选项下方"
+    "优化：错题卡片收藏星标移到卡片右下角",
+    "优化：删除错题改为卡片右滑露出删除按钮",
+    "新增：点错题卡片可查看做题时的原题详情"
   ]
 }
