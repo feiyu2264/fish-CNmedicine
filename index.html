@@ -458,6 +458,24 @@
 
   .quizsec{padding:12px 16px calc(40px + var(--safe-b))}
   .qgroup{margin-bottom:12px}
+  .wbtop{width:100%; display:flex; align-items:center; gap:10px; padding:12px 14px; margin:0 0 14px; border:1px solid #CFE0D5; border-radius:14px; background:linear-gradient(135deg,#E9F2EC,#F5F9F6); color:var(--ink); font-family:inherit; text-align:left; cursor:pointer; transition:transform .15s ease, box-shadow .15s ease; box-shadow:0 1px 2px rgba(31,107,79,.07)}
+  .wbtop:active{transform:scale(.985)}
+  .wbtop-ic{width:32px; height:32px; border-radius:10px; background:var(--green); color:#fff; font-size:15px; display:flex; align-items:center; justify-content:center; flex:0 0 auto}
+  .wbtop-t{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}
+  .wbtop-t b{font-size:15px; font-weight:700}
+  .wbtop-t i{font-style:normal; font-size:11.5px; color:var(--ink-3)}
+  .wbtop-arr{font-size:12px; color:var(--green); font-weight:600; flex:0 0 auto}
+  .qh4row{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .qmore{height:23px; padding:0 10px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--green); font-family:inherit; font-size:11px; font-weight:600; cursor:pointer; flex:0 0 auto}
+  .qmore:active{transform:scale(.96)}
+  .qchips.qanim{animation:qpop .22s ease}
+  .qmorechip{border-style:dashed; color:var(--ink-3)}
+  @keyframes qpop{from{opacity:0; transform:translateY(-4px)} to{opacity:1; transform:none}}
+  .qwh{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px}
+  .qwh h4{margin:0}
+  .qwbq{width:auto; margin-top:10px; margin-left:8px; height:34px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink-2); font-family:inherit; font-size:12.5px; cursor:pointer; display:inline-block}
+  .qwbq:active{transform:scale(.97)}
+  .qwh .qwbq{margin:0}
   .qgroup h4{margin:0 0 7px; font-size:12px; font-weight:600; color:var(--ink-3); letter-spacing:.06em}
   .qchips{display:flex; flex-wrap:wrap; gap:7px}
   .qchip{height:30px; padding:0 12px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--ink-2); font-family:inherit; font-size:12.5px; cursor:pointer; transition:.15s}
@@ -569,6 +587,7 @@
     .vin,.qcard,.qwhy,.fav.pop,.qopt.shake,.frow{animation:none}
     .tab-ind,.fbatch,.qbar i{transition:none}
     .wrow{animation:none}
+    .qchips.qanim{animation:none}
   }
 </style>
 </head>
@@ -703,12 +722,12 @@
   function lkind(k){ return LK.indexOf(k) >= 0 ? k : '其他'; }
   function lgroup(k){ var v = lkind(k); return (v === '专药' || v === '主药') ? '其他' : v; }
   var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all', lk:'all' };
-  var APP_VER = '1.8.2', APP_CODE = 14;
+  var APP_VER = '1.8.3', APP_CODE = 15;
   var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
   var APK_URL = DL_BASE + 'zhongyao-latest.apk';  // 固定文件名，更新时覆盖同名文件即可
   var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
   var NAME2I = {"麻黄":0,"桂枝":1,"紫苏叶":2,"荆芥":3,"防风":4,"羌活":5,"白芷":6,"生姜":7,"香薷":8,"细辛":9,"藁本":10,"苍耳子":11,"辛夷":12,"薄荷":13,"牛蒡子":14,"桑叶":15,"菊花":16,"柴胡":17,"葛根":18,"蝉蜕":19,"蔓荆子":20,"升麻":21,"淡豆豉":22,"石膏":23,"知母":24,"栀子":25,"夏枯草":26,"芦根":27,"天花粉":28,"淡竹叶":29,"决明子":30,"黄芩":31,"黄连":32,"黄柏":33,"龙胆":34,"苦参":35,"秦皮":36,"白鲜皮":37,"金银花":38,"连翘":39,"板蓝根":40,"蒲公英":41,"鱼腥草":42,"射干":43,"白头翁":44,"穿心莲":45,"大青叶":46,"青黛":47,"贯众":48,"野菊花":49,"土茯苓":50,"山豆根":51,"白花蛇舌草":52,"熊胆":53,"紫花地丁":54,"重楼":55,"大血藤":56,"败酱草":57,"生地黄":58,"玄参":59,"牡丹皮":60,"赤芍":61,"紫草":62,"水牛角":63,"青蒿":64,"地骨皮":65,"银柴胡":66,"胡黄连":67,"白薇":68,"大黄":69,"芒硝":70,"番泻叶":71,"芦荟":72,"火麻仁":73,"郁李仁":74,"甘遂":76,"巴豆":77,"牵牛子":78,"京大戟":79,"芫花":80,"商陆":81,"独活":82,"木瓜":83,"威灵仙":84,"川乌":85,"蕲蛇":86,"秦艽":87,"防己":88,"豨莶草":89,"络石藤":90,"雷公藤":91,"桑寄生":92,"五加皮":93,"狗脊":94,"藿香":95,"苍术":96,"厚朴":97,"砂仁":98,"豆蔻":99,"佩兰":100,"草果":101,"茯苓":102,"薏苡仁":103,"泽泻":104,"猪苓":105,"香加皮":106,"车前子":107,"滑石":108,"木通":109,"石韦":110,"瞿麦":111,"地肤子":112,"海金沙":113,"萆薢":114,"茵陈":115,"金钱草":116,"虎杖":117,"附子":118,"干姜":119,"肉桂":120,"吴茱萸":121,"小茴香":122,"丁香":123,"高良姜":124,"花椒":125,"胡椒":126,"荜茇":127,"荜澄茄":128,"陈皮":129,"枳实":130,"木香":131,"香附":132,"青皮":133,"沉香":134,"川楝子":135,"薤白":136,"檀香":137,"乌药":138,"荔枝核":139,"佛手":140,"柿蒂":141,"山楂":142,"六神曲":143,"麦芽":144,"莱菔子":145,"鸡内金":146,"稻芽":147,"使君子":148,"苦楝皮":149,"槟榔":150,"南瓜子":151,"鹤草芽":152,"雷丸":153,"鹤虱":154,"榧子":155,"小蓟":156,"地榆":157,"大蓟":158,"槐花":159,"侧柏叶":160,"白茅根":161,"苎麻根":162,"三七":163,"茜草":164,"蒲黄":165,"白及":166,"仙鹤草":167,"棕榈炭":168,"血余炭":169,"艾叶":170,"炮姜":171,"川芎":172,"郁金":173,"延胡索":174,"姜黄":175,"乳香":176,"没药":177,"五灵脂":178,"丹参":179,"红花":180,"桃仁":181,"益母草":182,"牛膝":183,"鸡血藤":184,"土鳖虫":185,"马钱子":186,"自然铜":187,"苏木":188,"骨碎补":189,"血竭":190,"莪术":191,"水蛭":192,"三棱":193,"半夏":194,"天南星":195,"禹白附":196,"白芥子":197,"皂荚":198,"旋覆花":199,"白前":200,"川贝母":201,"浙贝母":202,"瓜蒌":203,"桔梗":204,"竹茹":205,"竹沥":206,"天竺黄":207,"前胡":208,"海藻":209,"昆布":210,"黄药子":211,"海蛤壳":212,"苦杏仁":213,"紫苏子":214,"百部":215,"桑白皮":216,"葶苈子":217,"紫菀":218,"款冬花":219,"马兜铃":220,"枇杷叶":221,"白果":222,"朱砂":223,"龙骨":224,"磁石":225,"琥珀":226,"酸枣仁":227,"首乌藤":228,"合欢皮":229,"柏子仁":230,"远志":231,"石决明":232,"牡蛎":233,"代赭石":234,"珍珠母":235,"刺蒺藜":236,"罗布麻":237,"羚羊角":238,"牛黄":239,"钩藤":240,"天麻":241,"地龙":242,"全蝎":243,"蜈蚣":244,"僵蚕":245,"珍珠":246,"麝香":247,"石菖蒲":248,"冰片":249,"苏合香":250,"人参":251,"党参":252,"黄芪":253,"白术":254,"甘草":255,"西洋参":256,"山药":257,"大枣":258,"太子参":259,"白扁豆":260,"蜂蜜":261,"鹿茸":262,"淫羊藿":263,"杜仲":264,"续断":265,"菟丝子":266,"紫河车":267,"巴戟天":268,"补骨脂":269,"肉苁蓉":270,"益智仁":271,"沙苑子":272,"蛤蚧":273,"冬虫夏草":274,"当归":275,"熟地黄":276,"何首乌":277,"白芍":278,"阿胶":279,"北沙参":280,"麦门冬":281,"龟甲":282,"鳖甲":283,"天门冬":284,"玉竹":285,"石斛":286,"百合":287,"枸杞子":288,"南沙参":289,"黄精":290,"墨旱莲":291,"女贞子":292,"麻黄根":293,"浮小麦":294,"五味子":295,"乌梅":296,"诃子":297,"肉豆蔻":298,"五倍子":299,"赤石脂":300,"山茱萸":301,"桑螵蛸":302,"莲子":303,"海螵蛸":304,"芡实":305,"覆盆子":306,"金樱子":307,"硫黄":308,"雄黄":309,"白矾":310,"蛇床子":311,"蟾酥":312,"土荆皮":313,"蜂房":314,"大蒜":315,"升药":316,"炉甘石":317,"硼砂":318,"砒石":319,"铅丹":320,"神曲":143};                       // 药名 -> 下标（只含有内容的药）
-  var LOCAL_LOG = {"updatedAt":"2026-12-14 19:20","versions":[{"versionName":"1.8.1","versionCode":13,"date":"2026-12-14","notes":["优化：配伍题写明治疗什么适应症（如「薄荷 治麻疹不透、风疹瘙痒时的配伍是？」）","新增：背错时在每个选项下给出简短原因（出处/对照），一眼看出错在哪","优化：从详情页配伍药名点进去的是单独查看，左右滑和箭头不再切换当前列表前后药物"]},{"versionName":"1.8.0","versionCode":12,"date":"2026-12-14","notes":["新增：收藏夹，详情页点「收藏」，主页「收藏」里集中查看，支持全选/批量取消收藏","新增：背诵板块，按等级/章节/收藏夹多选筛选（并集），性味/归经/定位/功效/应用/配伍/使用注意四选一，支持看药选内容与看内容选药","优化：页签滑动指示条、视图切换、详情切换、收藏与答题反馈动画"]},{"versionName":"1.7.3","versionCode":11,"date":"2026-12-14","notes":["修复：药材名按课件标题显示，「紫苏」改为「紫苏叶」，配伍里的紫苏叶现在能直接跳转","修复：改名后搜索、区分、定位里的名称同步更新"]},{"versionName":"1.7.2","versionCode":10,"date":"2026-12-14","notes":["修复：从详情页点配伍跳到另一味药后，返回会退回列表，现在回到上一层详情","修复：配伍里的药名改成整词精确匹配，紫苏叶不再被当成紫苏","修复：同类问题一并处理，茯苓皮、生姜皮、半夏曲、艾叶炭等不再指向父类药物"]},{"versionName":"1.7.1","versionCode":9,"date":"2026-12-13","notes":["移除：服务端对接和安装上报，回到纯静态离线版","移除：右下角反馈入口，界面只剩内容本身","优化：设置面板更简洁，去掉未配置的通道信息"]},{"versionName":"1.5","versionCode":6,"date":"2026-12-13","notes":["新增：配伍里的药名可直接点进详情页（课件没有内容的药不跳转）","新增：设置里的使用日志（历史公告 + 版本更新）"]},{"versionName":"1.4","versionCode":5,"date":"2026-12-13","notes":["新增：每天首次打开自动检查更新，发现新版弹窗提示","新增：弹窗里列出本次更新内容，可立即更新或暂不更新"]},{"versionName":"1.3","versionCode":4,"date":"2026-12-13","notes":["新增：定位分区，106 条要药/常用药记录","修复：详情页返回时列表跳动"]},{"versionName":"1.2","versionCode":3,"date":"2026-12-13","notes":["新增：左右滑切换同一分类下的下一味药（区分、定位分区同步）","新增：切药滑动动画"]},{"versionName":"1.1","versionCode":2,"date":"2026-12-13","notes":["新增：详情页、设置面板、版本展示","新增：返回手势修复"]},{"versionName":"1.0","versionCode":1,"date":"2026-12-13","notes":["首个版本：321 味药、章节分类、掌握/熟悉/了解筛选"]}],"announcements":[]};                 // 版本更新 + 历史公告（构建时注入）
+  var LOCAL_LOG = {"updatedAt":"2026-12-14 19:40","versions":[{"versionName":"1.8.2","versionCode":14,"date":"2026-12-14","notes":["新增：错题本与收藏错题，答错的题自动收进错题本，可收藏、删除、清空","新增：背诵可按次分类（如发散风寒药）多选筛选，错题本 / 收藏错题也能单独出题","新增：做题时可查看上一题，已答的题保留作答与解析","优化：选出答案后所有选项都给出原因，题干与选项里的药名都能点开单独查看","修复：每日自动检查更新按「日期+版本」记录，更新版本后当天会重新检查；联网检查兼容 gzip 与 BOM"]},{"versionName":"1.8.1","versionCode":13,"date":"2026-12-14","notes":["优化：配伍题写明治疗什么适应症（如「薄荷 治麻疹不透、风疹瘙痒时的配伍是？」）","新增：背错时在每个选项下给出简短原因（出处/对照），一眼看出错在哪","优化：从详情页配伍药名点进去的是单独查看，左右滑和箭头不再切换当前列表前后药物"]},{"versionName":"1.8.0","versionCode":12,"date":"2026-12-14","notes":["新增：收藏夹，详情页点「收藏」，主页「收藏」里集中查看，支持全选/批量取消收藏","新增：背诵板块，按等级/章节/收藏夹多选筛选（并集），性味/归经/定位/功效/应用/配伍/使用注意四选一，支持看药选内容与看内容选药","优化：页签滑动指示条、视图切换、详情切换、收藏与答题反馈动画"]},{"versionName":"1.7.3","versionCode":11,"date":"2026-12-14","notes":["修复：药材名按课件标题显示，「紫苏」改为「紫苏叶」，配伍里的紫苏叶现在能直接跳转","修复：改名后搜索、区分、定位里的名称同步更新"]},{"versionName":"1.7.2","versionCode":10,"date":"2026-12-14","notes":["修复：从详情页点配伍跳到另一味药后，返回会退回列表，现在回到上一层详情","修复：配伍里的药名改成整词精确匹配，紫苏叶不再被当成紫苏","修复：同类问题一并处理，茯苓皮、生姜皮、半夏曲、艾叶炭等不再指向父类药物"]},{"versionName":"1.7.1","versionCode":9,"date":"2026-12-13","notes":["移除：服务端对接和安装上报，回到纯静态离线版","移除：右下角反馈入口，界面只剩内容本身","优化：设置面板更简洁，去掉未配置的通道信息"]},{"versionName":"1.5","versionCode":6,"date":"2026-12-13","notes":["新增：配伍里的药名可直接点进详情页（课件没有内容的药不跳转）","新增：设置里的使用日志（历史公告 + 版本更新）"]},{"versionName":"1.4","versionCode":5,"date":"2026-12-13","notes":["新增：每天首次打开自动检查更新，发现新版弹窗提示","新增：弹窗里列出本次更新内容，可立即更新或暂不更新"]},{"versionName":"1.3","versionCode":4,"date":"2026-12-13","notes":["新增：定位分区，106 条要药/常用药记录","修复：详情页返回时列表跳动"]},{"versionName":"1.2","versionCode":3,"date":"2026-12-13","notes":["新增：左右滑切换同一分类下的下一味药（区分、定位分区同步）","新增：切药滑动动画"]},{"versionName":"1.1","versionCode":2,"date":"2026-12-13","notes":["新增：详情页、设置面板、版本展示","新增：返回手势修复"]},{"versionName":"1.0","versionCode":1,"date":"2026-12-13","notes":["首个版本：321 味药、章节分类、掌握/熟悉/了解筛选"]}],"announcements":[]};                 // 版本更新 + 历史公告（构建时注入）
   var GH_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/data/';
   var ANNO_URL = GH_BASE + 'announcements.json';
   var HIST_URL = GH_BASE + 'history.json';
@@ -1808,7 +1827,7 @@
   })();
 
   var qz = { levels:{}, chaps:{}, sections:{}, fav:false, wb:false, wbfav:false,
-             dir:'mix', count:10, playing:false, finished:false, wbOpen:false, wbTab:'all',
+             dir:'mix', count:10, playing:false, finished:false, wbOpen:false, wbTab:'all', secOpen:false, _secAnim:false, _resume:null,
              questions:[], idx:0, chosen:-1, right:0, wrong:[], total:0 };
 
   function qzAnyFilter(){
@@ -1904,7 +1923,8 @@
     el('cnt').textContent = '背诵';
     var wbMode = qz.wb || qz.wbfav;
     var scopeCount = wbMode ? qzWrongPool().length : qzPool().length;
-    var html = '<div class="qgroup"><h4>等级（可多选）</h4><div class="qchips">';
+    var html = '<button class="wbtop" data-wbfrom="home"><span class="wbtop-ic">✓</span><span class="wbtop-t"><b>错题本</b><i>共 ' + wb.length + ' 道 · 收藏错题 ' + wbf.length + ' 道</i></span><span class="wbtop-arr">查看 ›</span></button>';
+    html += '<div class="qgroup"><h4>等级（可多选）</h4><div class="qchips">';
     LEVELS.forEach(function(lv){
       html += '<button class="qchip' + (qz.levels[lv] ? ' on' : '') + '" data-qk="level" data-v="' + lv + '">' + lv + '<em>' + counts[lv] + '</em></button>';
     });
@@ -1914,11 +1934,25 @@
       html += '<button class="qchip' + (qz.chaps[c.name] ? ' on' : '') + '" data-qk="chap" data-v="' + esc(c.name) + '">' + esc(c.name) + '<em>' + c.n + '</em></button>';
     });
     html += '</div></div>';
-    html += '<div class="qgroup"><h4>次分类（可多选）</h4><div class="qchips">';
-    SECTIONS.forEach(function(sec){
+    var secSel = Object.keys(qz.sections).length;
+    var secVis;
+    if (qz.secOpen) secVis = SECTIONS.slice();
+    else {
+      var restSec = SECTIONS.filter(function(sec){ return !qz.sections[sec.name]; });
+      var keepSec = Math.max(6 - secSel, 4);
+      secVis = SECTIONS.filter(function(sec){ return qz.sections[sec.name] || restSec.indexOf(sec) < keepSec; });
+    }
+    html += '<div class="qgroup"><h4 class="qh4row"><span>次分类（可多选）' + (secSel ? ' · 已选 ' + secSel + ' 项' : '') + '</span>' +
+      '<button class="qmore" data-qk="secopen">' + (qz.secOpen ? '收起 ▴' : '展开全部 ' + SECTIONS.length + ' ▾') + '</button></h4>' +
+      '<div class="qchips' + (qz._secAnim ? ' qanim' : '') + '">';
+    secVis.forEach(function(sec){
       html += '<button class="qchip' + (qz.sections[sec.name] ? ' on' : '') + '" data-qk="sec" data-v="' + esc(sec.name) + '">' + esc(sec.name) + '<em>' + sec.n + '</em></button>';
     });
+    if (!qz.secOpen && secVis.length < SECTIONS.length){
+      html += '<button class="qchip qmorechip" data-qk="secopen">还有 ' + (SECTIONS.length - secVis.length) + ' 个 ▾</button>';
+    }
     html += '</div></div>';
+    qz._secAnim = false;
     html += '<div class="qgroup"><h4>题库来源</h4><div class="qchips">' +
       '<button class="qchip' + (qz.fav ? ' on' : '') + '" data-qk="fav">我的收藏<em>' + favs.length + '</em></button>' +
       '<button class="qchip' + (qz.wb ? ' on' : '') + '" data-qk="wb">错题本<em>' + wb.length + '</em></button>' +
@@ -1938,6 +1972,20 @@
       : '当前范围：<b>' + scopeCount + '</b> 味药 · 选多个分类时取并集，不选＝全部') + '</div>';
     html += '<button class="qstart" id="qStart"' + (scopeCount ? '' : ' disabled') + '>开始背诵</button>';
     box.innerHTML = html;
+  }
+  function openWbFrom(from){
+    qz._resume = { playing: qz.playing, finished: qz.finished };
+    qz.wbOpen = true; qz.wbTab = 'all';
+    qz.playing = false; qz.finished = false;
+    renderQuiz();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){ window.scrollTo(0, 0); }
+  }
+  function closeWb(){
+    qz.wbOpen = false;
+    var r = qz._resume; qz._resume = null;
+    if (r && r.playing) qz.playing = true;
+    else if (r && r.finished) qz.finished = true;
+    renderQuiz();
   }
   function renderWrongBook(){
     el('cnt').textContent = '错题本';
@@ -2038,7 +2086,7 @@
         if (i === q.chosen && !o.ok) cls += ' bad shake';
       }
       var tx = answered ? linkifyHerbsHtml(o.d) : esc(o.d);
-      var note = answered ? esc(qNote(o, q)) : '';
+      var note = answered ? linkifyHerbsHtml(qNote(o, q)) : '';
       html += '<button class="' + cls + '" data-i="' + i + '"><span class="k">' + keys[i] + '</span><span class="qt"><span class="qtx">' + tx + '</span><span class="qnote">' + note + '</span></span></button>';
     });
     html += '</div>';
@@ -2048,6 +2096,7 @@
       if (!corr){
         var wk = recKeyOf(q), fv = wbIsFav(wk);
         html += '<button class="qwf' + (fv ? ' on' : '') + '" data-wf="' + esc(wk) + '">' + (fv ? '★ 已收藏错题' : '☆ 收藏错题') + '</button>';
+        html += '<button class="qwbq" data-wbfrom="play">查看错题本 ›</button>';
       }
       html += '<button class="qnext" id="qNext">' + (qz.idx === total - 1 ? '查看结果' : '下一题') + '</button></div>';
     }
@@ -2077,12 +2126,12 @@
     el('cnt').textContent = '背诵 · 完成';
     var html = '<div class="qcard qdone"><div class="big">' + pct + '%</div><div class="lbl">答对 ' + right + ' / ' + total + '</div>';
     if (wrongs.length){
-      html += '<div class="qwrong"><h4>错题回顾</h4>' + wrongs.map(function(q){
+      html += '<div class="qwrong"><div class="qwh"><h4>错题回顾</h4><button class="qwbq" data-wbfrom="done">查看错题本 ›</button></div>' + wrongs.map(function(q){
         var h = HERBS[q.herb];
         var corr = q.options.filter(function(o){ return o.ok; })[0];
         var wk = recKeyOf(q), fv = wbIsFav(wk);
         return '<div class="it"><b>' + esc(h.name) + ' · ' + esc(q.label) + '</b>' +
-               '<span>正确答案：<em>' + esc(corr ? corr.d : '') + '</em></span>' +
+               '<span>正确答案：<em>' + linkifyHerbsHtml(corr ? corr.d : '') + '</em></span>' +
                '<button class="qwf' + (fv ? ' on' : '') + '" data-wf="' + esc(wk) + '">' + (fv ? '★ 已收藏' : '☆ 收藏错题') + '</button></div>';
       }).join('') + '</div>';
     } else {
@@ -2103,7 +2152,9 @@
       if (!isNaN(lno) && HERBS[lno]) openDetail(lno, 'solo');
       return;
     }
-    if (t.closest('#qWbBack')){ qz.wbOpen = false; renderQuiz(); return; }
+    if (t.closest('#qWbBack')){ closeWb(); return; }
+    if (t.closest('.wbtop')){ openWbFrom(t.closest('.wbtop').dataset.wbfrom || 'home'); return; }
+    if (t.closest('.qwbq')){ openWbFrom(t.closest('.qwbq').dataset.wbfrom || (qz.playing ? 'play' : (qz.finished ? 'done' : 'home'))); return; }
     if (t.closest('#qWbClear')){
       if (wb.length && confirm('清空全部错题记录？')){
         wb = []; wbf = []; saveArr(WB_KEY, wb); saveArr(WBF_KEY, wbf); renderWrongBook();
@@ -2153,7 +2204,8 @@
       else if (k === 'fav'){ qz.fav = !qz.fav; }
       else if (k === 'wb'){ qz.wb = !qz.wb; }
       else if (k === 'wbfav'){ qz.wbfav = !qz.wbfav; }
-      else if (k === 'wbopen'){ qz.wbOpen = true; qz.wbTab = 'all'; renderQuiz(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      else if (k === 'wbopen'){ openWbFrom('home'); return; }
+      else if (k === 'secopen'){ qz.secOpen = !qz.secOpen; qz._secAnim = true; renderQuiz(); return; }
       renderQuiz(); return;
     }
     var dirb = t.closest('[data-dir]');
