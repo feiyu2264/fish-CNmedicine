@@ -377,11 +377,6 @@
   .btn-main:active{transform:scale(.985)}
   .btn-main[disabled]{opacity:.6}
   .sheet-foot{margin-top:14px; text-align:center; font-size:12px; color:#A79D8C}
-    background:#FFFDF8; padding:0 10px; font-size:13px; color:#3B3528; font-family:inherit}
-  .api-box input:focus{outline:none; border-color:var(--jade); box-shadow:0 0 0 3px rgba(31,107,79,.12)}
-  .api-box button{height:38px; padding:0 14px; border-radius:10px; border:0; background:var(--jade);
-    color:#fff; font-size:13px; font-family:inherit}
-  .api-box button:active{transform:scale(.97)}
 
   /* ---------- 更新提示 ---------- */
   .upd-dlg{align-items:center}
@@ -422,6 +417,118 @@
   .log-item i{display:block; font-style:normal; font-size:11.5px; color:#A79D8C; margin-top:2px}
   .log-item p{margin:5px 0 0; font-size:13px; line-height:1.62; color:#3F4A45; white-space:pre-wrap}
   .anno-body{max-height:52vh; overflow:auto; font-size:14px; line-height:1.72; color:#3F4A45; white-space:pre-wrap}
+
+  /* ================= 1.8 收藏夹 / 背诵 ================= */
+  .fav{
+    margin-left:auto; flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; height:30px; padding:0 10px;
+    border:1px solid #CFE0D4; background:#fff; color:var(--green); border-radius:999px;
+    font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer;
+    transition:background .18s, color .18s, border-color .18s, transform .12s;
+  }
+  .fav svg{width:15px; height:15px; display:block; flex:none}
+  .fav:active{transform:scale(.94)}
+  .fav.on{background:var(--red-soft); border-color:#E7C7BF; color:var(--red)}
+  .fav.on svg{fill:currentColor}
+  @keyframes pop{0%{transform:scale(1)} 45%{transform:scale(1.28)} 100%{transform:scale(1)}}
+  .fav.pop{animation:pop .32s cubic-bezier(.2,.8,.3,1)}
+
+  .fsec{padding:12px 16px calc(96px + var(--safe-b))}
+  .fbar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:2px 2px 10px}
+  .fbar .ft{font-size:13px; color:var(--ink-2)}
+  .fbar .ft b{color:var(--ink); font-size:15px; margin:0 2px}
+  .fmanage{height:30px; padding:0 12px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--green); font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer; transition:.15s}
+  .fmanage:active{transform:scale(.95)}
+  .frow{display:flex; align-items:center; gap:10px; animation:rise .36s cubic-bezier(.22,1,.36,1) both}
+  .frow .herb{flex:1; min-width:0; animation:none}
+  .fcheck{flex:0 0 auto; width:0; height:22px; border-radius:50%; border:1.5px solid #C9BEA8; background:#fff; overflow:hidden; opacity:0; transform:scale(.6); transition:width .2s ease, opacity .18s ease, transform .2s ease, background .18s, border-color .18s;
+    display:flex; align-items:center; justify-content:center; padding:0; color:#fff; font-size:13px; line-height:1; cursor:pointer}
+  .fsec.managing .fcheck{width:22px; opacity:1; transform:none}
+  .frow.on .fcheck{background:var(--green); border-color:var(--green)}
+  .frow.on .fcheck::after{content:"✓"; font-size:13px}
+  .fbatch{position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; gap:8px; justify-content:center; padding:10px 16px calc(12px + var(--safe-b));
+    background:rgba(247,243,236,.96); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-top:1px solid var(--line);
+    transform:translateY(110%); transition:transform .28s cubic-bezier(.2,.8,.2,1); max-width:460px; margin:0 auto}
+  .fbatch.on{transform:none}
+  .fbatch button{flex:1; height:40px; border-radius:11px; border:1px solid var(--line); background:#fff; color:var(--ink-2); font-family:inherit; font-size:13.5px; font-weight:600; cursor:pointer; transition:.15s}
+  .fbatch button:active{transform:scale(.97)}
+  .fbatch button.danger{color:var(--red); border-color:#E7C7BF; background:#fff}
+  .fbatch button[disabled]{opacity:.45}
+  .fbatch button.solid{background:var(--green); border-color:var(--green); color:#fff}
+
+  .quizsec{padding:12px 16px calc(40px + var(--safe-b))}
+  .qgroup{margin-bottom:12px}
+  .qgroup h4{margin:0 0 7px; font-size:12px; font-weight:600; color:var(--ink-3); letter-spacing:.06em}
+  .qchips{display:flex; flex-wrap:wrap; gap:7px}
+  .qchip{height:30px; padding:0 12px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--ink-2); font-family:inherit; font-size:12.5px; cursor:pointer; transition:.15s}
+  .qchip:active{transform:scale(.96)}
+  .qchip.on{background:var(--green); border-color:var(--green); color:#fff; font-weight:600}
+  .qchip em{font-style:normal; opacity:.65; margin-left:3px; font-size:11px}
+  .qseg{display:flex; background:#EFE9DD; border-radius:11px; padding:3px; gap:3px}
+  .qseg button{flex:1; height:32px; border:0; border-radius:9px; background:none; font-family:inherit; font-size:13px; color:var(--ink-2); cursor:pointer; transition:.18s}
+  .qseg button.on{background:#fff; color:var(--green); font-weight:600; box-shadow:0 1px 3px rgba(60,45,20,.1)}
+  .qstart{width:100%; margin-top:14px; height:46px; border:0; border-radius:13px; background:var(--green); color:#fff; font-family:inherit; font-size:15px; font-weight:600; letter-spacing:.04em; cursor:pointer; box-shadow:0 6px 16px rgba(46,85,73,.2); transition:transform .12s, opacity .2s}
+  .qstart:active{transform:scale(.985)}
+  .qstart[disabled]{opacity:.45; box-shadow:none}
+  .qpool{font-size:12.5px; color:var(--ink-2); margin:2px 2px 12px}
+  .qpool b{color:var(--green)}
+
+  .qcard{background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 14px; box-shadow:0 1px 3px rgba(60,45,20,.05); animation:rise .32s cubic-bezier(.22,1,.36,1) both}
+  .qhead{display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--ink-3); margin-bottom:10px}
+  .qbar{height:4px; border-radius:2px; background:#EDE5D6; overflow:hidden; margin-bottom:14px}
+  .qbar i{display:block; height:100%; width:0; background:var(--green); border-radius:2px; transition:width .35s cubic-bezier(.2,.8,.2,1)}
+  .qtag{display:inline-block; padding:2px 8px; border-radius:6px; background:var(--green-soft); color:var(--green); font-size:11px; font-weight:600; letter-spacing:.04em; margin-right:6px; vertical-align:2px}
+  .qdir{display:inline-block; padding:2px 8px; border-radius:6px; background:var(--amber-soft); color:var(--amber); font-size:11px; font-weight:600; vertical-align:2px}
+  .qask{margin:0; font-size:16.5px; line-height:1.62; color:var(--ink)}
+  .qask b{font-family:"Songti SC",serif; font-size:19px; letter-spacing:.03em}
+  .qrev-t{font-size:15px; line-height:1.65; color:var(--ink); margin-top:8px; font-weight:600; word-break:break-word}
+  .qsub{font-size:12.5px; color:var(--ink-3); margin-top:6px}
+  .qopts{display:flex; flex-direction:column; gap:9px; margin-top:14px}
+  .qopt{display:flex; align-items:flex-start; gap:10px; text-align:left; width:100%; padding:12px 12px; border:1px solid var(--line); background:#FFFDF8; border-radius:12px; font-family:inherit; font-size:14px; line-height:1.58; color:var(--ink); cursor:pointer; transition:border-color .16s, background .16s, transform .1s}
+  .qopt .k{flex:0 0 auto; width:22px; height:22px; border-radius:50%; background:#EFE9DD; color:var(--ink-2); font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; margin-top:1px}
+  .qopt:active{transform:scale(.99)}
+  .qopt.ok{border-color:#8FBBA3; background:#EAF4EE}
+  .qopt.ok .k{background:var(--green); color:#fff}
+  .qopt.bad{border-color:#E0B1A6; background:#FBEDE9}
+  .qopt.bad .k{background:var(--red); color:#fff}
+  .qopt[disabled]{cursor:default}
+  .qopt.shake{animation:shake .32s ease}
+  @keyframes shake{0%,100%{transform:none} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)}}
+  .qwhy{margin-top:12px; padding:10px 12px; border-radius:10px; background:#F5F0E3; font-size:12.5px; line-height:1.65; color:#4C4740; animation:rise .24s ease both; word-break:break-word}
+  .qwhy b{color:var(--green)}
+  .qnext{width:100%; height:42px; margin-top:12px; border:0; border-radius:11px; background:var(--green); color:#fff; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer}
+  .qnext:active{transform:scale(.98)}
+  .qdone{text-align:center; padding:22px 8px}
+  .qdone .big{font-size:40px; font-weight:700; color:var(--green); font-family:"Songti SC",serif; letter-spacing:.02em}
+  .qdone .lbl{font-size:12.5px; color:var(--ink-3); margin-top:2px}
+  .qwrong{margin-top:16px; text-align:left}
+  .qwrong h4{font-size:12px; color:var(--ink-3); margin:0 0 8px; letter-spacing:.06em}
+  .qwrong .it{padding:10px 12px; border-radius:11px; background:#fff; border:1px solid var(--line); margin-bottom:8px; font-size:13px; line-height:1.6; word-break:break-word}
+  .qwrong .it b{display:block; font-size:14px; color:var(--ink); margin-bottom:2px}
+  .qwrong .it span{color:var(--ink-2)}
+  .qwrong .it em{font-style:normal; color:var(--green); font-weight:600}
+
+  /* 视图切换与页签动效 */
+  @keyframes vin{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  .vin{animation:vin .28s cubic-bezier(.22,.8,.3,1) both}
+  .tabs{position:relative; gap:0}
+  .tab{position:relative; z-index:1; background:none}
+  .tabs .tab.on{background:none; color:#F6F2E7}
+  .tab-ind{position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px) / 5); border-radius:9px; background:var(--green); box-shadow:0 2px 6px rgba(46,85,73,.18); transition:transform .3s cubic-bezier(.2,.8,.2,1); z-index:0}
+  .tabs[data-i="1"] .tab-ind{transform:translateX(100%)}
+  .tabs[data-i="2"] .tab-ind{transform:translateX(200%)}
+  .tabs[data-i="3"] .tab-ind{transform:translateX(300%)}
+  .tabs[data-i="4"] .tab-ind{transform:translateX(400%)}
+  .ssel{transition:.15s, transform .12s}
+  .ssel:active{transform:scale(.95)}
+  @media (hover:hover){
+    .qopt:hover{border-color:#D8CDB8}
+    .qchip:hover{border-color:#D8CDB8}
+    .fmanage:hover{background:var(--green-soft)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .vin,.qcard,.qwhy,.fav.pop,.qopt.shake,.frow{animation:none}
+    .tab-ind,.fbatch,.qbar i{transition:none}
+  }
 </style>
 </head>
 <body>
@@ -442,10 +549,13 @@
         </button>
       </div>
     </div>
-    <div class="tabs" id="tabs">
-      <button class="tab on" data-v="list">按分类</button>
+    <div class="tabs" id="tabs" data-i="0">
+      <span class="tab-ind" aria-hidden="true"></span>
+      <button class="tab on" data-v="list">分类</button>
       <button class="tab" data-v="dist">区分</button>
       <button class="tab" data-v="loc">定位</button>
+      <button class="tab" data-v="fav">收藏</button>
+      <button class="tab" data-v="quiz">背诵</button>
     </div>
     <div class="subsel" id="dsub" hidden>
       <button class="ssel on" data-dk="all">全部</button>
@@ -471,6 +581,9 @@
   <main id="list"></main>
   <section class="dist" id="dlist" hidden></section>
   <section class="dist" id="llist" hidden></section>
+  <section class="fsec" id="flist" hidden></section>
+  <section class="quizsec" id="quiz" hidden></section>
+  <div class="fbatch" id="fbatch"></div>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -549,17 +662,33 @@
   function lkind(k){ return LK.indexOf(k) >= 0 ? k : '其他'; }
   function lgroup(k){ var v = lkind(k); return (v === '专药' || v === '主药') ? '其他' : v; }
   var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all', lk:'all' };
-  var APP_VER = '1.7.3', APP_CODE = 11;
+  var APP_VER = '1.8.0', APP_CODE = 12;
   var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
   var APK_URL = DL_BASE + 'zhongyao-latest.apk';  // 固定文件名，更新时覆盖同名文件即可
   var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
   var NAME2I = {"麻黄":0,"桂枝":1,"紫苏叶":2,"荆芥":3,"防风":4,"羌活":5,"白芷":6,"生姜":7,"香薷":8,"细辛":9,"藁本":10,"苍耳子":11,"辛夷":12,"薄荷":13,"牛蒡子":14,"桑叶":15,"菊花":16,"柴胡":17,"葛根":18,"蝉蜕":19,"蔓荆子":20,"升麻":21,"淡豆豉":22,"石膏":23,"知母":24,"栀子":25,"夏枯草":26,"芦根":27,"天花粉":28,"淡竹叶":29,"决明子":30,"黄芩":31,"黄连":32,"黄柏":33,"龙胆":34,"苦参":35,"秦皮":36,"白鲜皮":37,"金银花":38,"连翘":39,"板蓝根":40,"蒲公英":41,"鱼腥草":42,"射干":43,"白头翁":44,"穿心莲":45,"大青叶":46,"青黛":47,"贯众":48,"野菊花":49,"土茯苓":50,"山豆根":51,"白花蛇舌草":52,"熊胆":53,"紫花地丁":54,"重楼":55,"大血藤":56,"败酱草":57,"生地黄":58,"玄参":59,"牡丹皮":60,"赤芍":61,"紫草":62,"水牛角":63,"青蒿":64,"地骨皮":65,"银柴胡":66,"胡黄连":67,"白薇":68,"大黄":69,"芒硝":70,"番泻叶":71,"芦荟":72,"火麻仁":73,"郁李仁":74,"甘遂":76,"巴豆":77,"牵牛子":78,"京大戟":79,"芫花":80,"商陆":81,"独活":82,"木瓜":83,"威灵仙":84,"川乌":85,"蕲蛇":86,"秦艽":87,"防己":88,"豨莶草":89,"络石藤":90,"雷公藤":91,"桑寄生":92,"五加皮":93,"狗脊":94,"藿香":95,"苍术":96,"厚朴":97,"砂仁":98,"豆蔻":99,"佩兰":100,"草果":101,"茯苓":102,"薏苡仁":103,"泽泻":104,"猪苓":105,"香加皮":106,"车前子":107,"滑石":108,"木通":109,"石韦":110,"瞿麦":111,"地肤子":112,"海金沙":113,"萆薢":114,"茵陈":115,"金钱草":116,"虎杖":117,"附子":118,"干姜":119,"肉桂":120,"吴茱萸":121,"小茴香":122,"丁香":123,"高良姜":124,"花椒":125,"胡椒":126,"荜茇":127,"荜澄茄":128,"陈皮":129,"枳实":130,"木香":131,"香附":132,"青皮":133,"沉香":134,"川楝子":135,"薤白":136,"檀香":137,"乌药":138,"荔枝核":139,"佛手":140,"柿蒂":141,"山楂":142,"六神曲":143,"麦芽":144,"莱菔子":145,"鸡内金":146,"稻芽":147,"使君子":148,"苦楝皮":149,"槟榔":150,"南瓜子":151,"鹤草芽":152,"雷丸":153,"鹤虱":154,"榧子":155,"小蓟":156,"地榆":157,"大蓟":158,"槐花":159,"侧柏叶":160,"白茅根":161,"苎麻根":162,"三七":163,"茜草":164,"蒲黄":165,"白及":166,"仙鹤草":167,"棕榈炭":168,"血余炭":169,"艾叶":170,"炮姜":171,"川芎":172,"郁金":173,"延胡索":174,"姜黄":175,"乳香":176,"没药":177,"五灵脂":178,"丹参":179,"红花":180,"桃仁":181,"益母草":182,"牛膝":183,"鸡血藤":184,"土鳖虫":185,"马钱子":186,"自然铜":187,"苏木":188,"骨碎补":189,"血竭":190,"莪术":191,"水蛭":192,"三棱":193,"半夏":194,"天南星":195,"禹白附":196,"白芥子":197,"皂荚":198,"旋覆花":199,"白前":200,"川贝母":201,"浙贝母":202,"瓜蒌":203,"桔梗":204,"竹茹":205,"竹沥":206,"天竺黄":207,"前胡":208,"海藻":209,"昆布":210,"黄药子":211,"海蛤壳":212,"苦杏仁":213,"紫苏子":214,"百部":215,"桑白皮":216,"葶苈子":217,"紫菀":218,"款冬花":219,"马兜铃":220,"枇杷叶":221,"白果":222,"朱砂":223,"龙骨":224,"磁石":225,"琥珀":226,"酸枣仁":227,"首乌藤":228,"合欢皮":229,"柏子仁":230,"远志":231,"石决明":232,"牡蛎":233,"代赭石":234,"珍珠母":235,"刺蒺藜":236,"罗布麻":237,"羚羊角":238,"牛黄":239,"钩藤":240,"天麻":241,"地龙":242,"全蝎":243,"蜈蚣":244,"僵蚕":245,"珍珠":246,"麝香":247,"石菖蒲":248,"冰片":249,"苏合香":250,"人参":251,"党参":252,"黄芪":253,"白术":254,"甘草":255,"西洋参":256,"山药":257,"大枣":258,"太子参":259,"白扁豆":260,"蜂蜜":261,"鹿茸":262,"淫羊藿":263,"杜仲":264,"续断":265,"菟丝子":266,"紫河车":267,"巴戟天":268,"补骨脂":269,"肉苁蓉":270,"益智仁":271,"沙苑子":272,"蛤蚧":273,"冬虫夏草":274,"当归":275,"熟地黄":276,"何首乌":277,"白芍":278,"阿胶":279,"北沙参":280,"麦门冬":281,"龟甲":282,"鳖甲":283,"天门冬":284,"玉竹":285,"石斛":286,"百合":287,"枸杞子":288,"南沙参":289,"黄精":290,"墨旱莲":291,"女贞子":292,"麻黄根":293,"浮小麦":294,"五味子":295,"乌梅":296,"诃子":297,"肉豆蔻":298,"五倍子":299,"赤石脂":300,"山茱萸":301,"桑螵蛸":302,"莲子":303,"海螵蛸":304,"芡实":305,"覆盆子":306,"金樱子":307,"硫黄":308,"雄黄":309,"白矾":310,"蛇床子":311,"蟾酥":312,"土荆皮":313,"蜂房":314,"大蒜":315,"升药":316,"炉甘石":317,"硼砂":318,"砒石":319,"铅丹":320,"神曲":143};                       // 药名 -> 下标（只含有内容的药）
-  var LOCAL_LOG = {"updatedAt":"2026-12-13 22:35","versions":[{"versionName":"1.7.3","versionCode":11,"date":"2026-12-14","notes":["修复：药材名按课件标题显示，「紫苏」改为「紫苏叶」，配伍里的紫苏叶现在能直接跳转","修复：改名后搜索、区分、定位里的名称同步更新"]},{"versionName":"1.7.2","versionCode":10,"date":"2026-12-14","notes":["修复：从详情页点配伍跳到另一味药后，返回会退回列表，现在回到上一层详情","修复：配伍里的药名改成整词精确匹配，紫苏叶不再被当成紫苏","修复：同类问题一并处理，茯苓皮、生姜皮、半夏曲、艾叶炭等不再指向父类药物"]},{"versionName":"1.7.1","versionCode":9,"date":"2026-12-13","notes":["移除：服务端对接和安装上报，回到纯静态离线版","移除：右下角反馈入口，界面只剩内容本身","优化：设置面板更简洁，去掉未配置的通道信息"]},{"versionName":"1.5","versionCode":6,"date":"2026-12-13","notes":["新增：配伍里的药名可直接点进详情页（课件没有内容的药不跳转）","新增：设置里的使用日志（历史公告 + 版本更新）"]},{"versionName":"1.4","versionCode":5,"date":"2026-12-13","notes":["新增：每天首次打开自动检查更新，发现新版弹窗提示","新增：弹窗里列出本次更新内容，可立即更新或暂不更新"]},{"versionName":"1.3","versionCode":4,"date":"2026-12-13","notes":["新增：定位分区，106 条要药/常用药记录","修复：详情页返回时列表跳动"]},{"versionName":"1.2","versionCode":3,"date":"2026-12-13","notes":["新增：左右滑切换同一分类下的下一味药（区分、定位分区同步）","新增：切药滑动动画"]},{"versionName":"1.1","versionCode":2,"date":"2026-12-13","notes":["新增：详情页、设置面板、版本展示","新增：返回手势修复"]},{"versionName":"1.0","versionCode":1,"date":"2026-12-13","notes":["首个版本：321 味药、章节分类、掌握/熟悉/了解筛选"]}],"announcements":[]};                 // 版本更新 + 历史公告（构建时注入）
+  var LOCAL_LOG = {"updatedAt":"2026-12-14 19:00","versions":[{"versionName":"1.8.0","versionCode":12,"date":"2026-12-14","notes":["新增：收藏夹，详情页点「收藏」，主页「收藏」里集中查看，支持全选/批量取消收藏","新增：背诵板块，按等级/章节/收藏夹多选筛选（并集），性味/归经/定位/功效/应用/配伍/使用注意四选一，支持看药选内容与看内容选药","优化：页签滑动指示条、视图切换、详情切换、收藏与答题反馈动画"]},{"versionName":"1.7.3","versionCode":11,"date":"2026-12-14","notes":["修复：药材名按课件标题显示，「紫苏」改为「紫苏叶」，配伍里的紫苏叶现在能直接跳转","修复：改名后搜索、区分、定位里的名称同步更新"]},{"versionName":"1.7.2","versionCode":10,"date":"2026-12-14","notes":["修复：从详情页点配伍跳到另一味药后，返回会退回列表，现在回到上一层详情","修复：配伍里的药名改成整词精确匹配，紫苏叶不再被当成紫苏","修复：同类问题一并处理，茯苓皮、生姜皮、半夏曲、艾叶炭等不再指向父类药物"]},{"versionName":"1.7.1","versionCode":9,"date":"2026-12-13","notes":["移除：服务端对接和安装上报，回到纯静态离线版","移除：右下角反馈入口，界面只剩内容本身","优化：设置面板更简洁，去掉未配置的通道信息"]},{"versionName":"1.5","versionCode":6,"date":"2026-12-13","notes":["新增：配伍里的药名可直接点进详情页（课件没有内容的药不跳转）","新增：设置里的使用日志（历史公告 + 版本更新）"]},{"versionName":"1.4","versionCode":5,"date":"2026-12-13","notes":["新增：每天首次打开自动检查更新，发现新版弹窗提示","新增：弹窗里列出本次更新内容，可立即更新或暂不更新"]},{"versionName":"1.3","versionCode":4,"date":"2026-12-13","notes":["新增：定位分区，106 条要药/常用药记录","修复：详情页返回时列表跳动"]},{"versionName":"1.2","versionCode":3,"date":"2026-12-13","notes":["新增：左右滑切换同一分类下的下一味药（区分、定位分区同步）","新增：切药滑动动画"]},{"versionName":"1.1","versionCode":2,"date":"2026-12-13","notes":["新增：详情页、设置面板、版本展示","新增：返回手势修复"]},{"versionName":"1.0","versionCode":1,"date":"2026-12-13","notes":["首个版本：321 味药、章节分类、掌握/熟悉/了解筛选"]}],"announcements":[]};                 // 版本更新 + 历史公告（构建时注入）
   var GH_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/data/';
   var ANNO_URL = GH_BASE + 'announcements.json';
   var HIST_URL = GH_BASE + 'history.json';
   var navSeq = [], navPos = -1, listSeq = [];
   var dstack = [];                               // 详情栈：列表 -> 药A -> 配伍药B，返回逐层退
+  var FAV_KEY = 'zy.favs';
+  var favs = (function(){
+    try {
+      var a = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+      return Array.isArray(a) ? a.filter(function(x){ return typeof x === 'number' && HERBS[x]; }) : [];
+    } catch(e){ return []; }
+  })();
+  function saveFavs(){ try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch(e){} }
+  function isFav(no){ return favs.indexOf(no) >= 0; }
+  function toggleFav(no){
+    var i = favs.indexOf(no);
+    if (i >= 0) favs.splice(i, 1); else favs.push(no);
+    saveFavs();
+    return i < 0;
+  }
+  var favManage = false, favSel = {};
 
   var el = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -750,16 +879,32 @@
     });
     el('dlist').innerHTML = html;
   }
-  function render(){
+  var VIEWS = ['list','dist','loc','fav','quiz'];
+  function render(animate){
     var view = state.view, isList = view === 'list';
     el('list').hidden = !isList;
     el('dlist').hidden = view !== 'dist';
     el('llist').hidden = view !== 'loc';
+    el('flist').hidden = view !== 'fav';
+    el('quiz').hidden = view !== 'quiz';
+    el('searchBox').hidden = !(view === 'list' || view === 'dist' || view === 'loc');
+    el('levels').hidden = !(view === 'list' || view === 'dist' || view === 'loc');
     document.querySelector('.rail').hidden = !isList;
+    el('fbatch').classList.toggle('on', view === 'fav' && favManage);
+    el('tabs').dataset.i = String(VIEWS.indexOf(view));
+    Array.prototype.forEach.call(el('tabs').querySelectorAll('.tab'), function(x){
+      x.classList.toggle('on', x.dataset.v === view);
+    });
     renderDsub(); renderLsub();
     if (view === 'dist') renderDist();
     else if (view === 'loc') renderLoc();
+    else if (view === 'fav') renderFav();
+    else if (view === 'quiz') renderQuiz();
     else renderList();
+    if (animate){
+      var cur = view === 'list' ? el('list') : view === 'dist' ? el('dlist') : view === 'loc' ? el('llist') : view === 'fav' ? el('flist') : el('quiz');
+      cur.classList.remove('vin'); void cur.offsetWidth; cur.classList.add('vin');
+    }
   }
 
   function openDetail(no, via, seq, stack){
@@ -771,8 +916,12 @@
     navPos = navSeq.indexOf(no);
     var h = HERBS[no];
     var path = '第' + cn(h.chno) + '章 · ' + (h.chapter || '') + ' · ' + (h.section || '');
+    var favOn = isFav(h.no);
     var html = '<div class="d-hero"><div class="d-name"><h2>' + esc(h.name) + '</h2>' +
-      '<span class="badge ' + h.level + '">' + h.level + '</span></div>' +
+      '<span class="badge ' + h.level + '">' + h.level + '</span>' +
+      '<button class="fav' + (favOn ? ' on' : '') + '" data-fav="' + h.no + '">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20.3l-1.45-1.32C5.4 14.36 2 11.28 2 7.5 2 4.42 4.42 2 7.5 2c1.74 0 3.41.81 4.5 2.09C13.09 2.81 14.76 2 16.5 2 19.58 2 22 4.42 22 7.5c0 3.78-3.4 6.86-8.55 11.48L12 20.3z"/></svg>' +
+      '<span>' + (favOn ? '已收藏' : '收藏') + '</span></button></div>' +
       '<div class="d-path">' + esc(path) + (h.book ? ' · ' + esc(h.book) : '') + '</div>';
     if (h.taste || h.meridian){
       html += '<div class="kv">' + (h.taste ? '<span>' + esc(h.taste) + '</span>' : '') +
@@ -1006,9 +1155,9 @@
 
   el('tabs').addEventListener('click', function(e){
     var b = e.target.closest('.tab'); if (!b) return;
+    if (state.view === b.dataset.v) return;
     state.view = b.dataset.v;
-    Array.prototype.forEach.call(el('tabs').children, function(x){ x.classList.toggle('on', x === b); });
-    render();
+    render(true);
     window.scrollTo({ top:0, behavior:'smooth' });
   });
 
@@ -1128,7 +1277,7 @@
   if (sp.get('ch')) state.chapter = sp.get('ch');
   if (sp.get('q')) { state.q = sp.get('q'); q.value = state.q; sb.classList.toggle('has', true); }
   if (['all', 'diff', 'common'].indexOf(sp.get('dk')) >= 0) state.dk = sp.get('dk');
-  if (['dist','loc'].indexOf(sp.get('v')) >= 0){
+  if (['dist','loc','fav','quiz'].indexOf(sp.get('v')) >= 0){
     state.view = sp.get('v');
     Array.prototype.forEach.call(el('tabs').children, function(x){ x.classList.toggle('on', x.dataset.v === state.view); });
   }
@@ -1175,6 +1324,17 @@
     return out;
   }
   el('dbody').addEventListener('click', function(e){
+    var favBtn = e.target.closest ? e.target.closest('.fav') : null;
+    if (favBtn){
+      var fno = +favBtn.dataset.fav;
+      var on = toggleFav(fno);
+      favBtn.classList.toggle('on', on);
+      favBtn.querySelector('span').textContent = on ? '已收藏' : '收藏';
+      favBtn.classList.remove('pop'); void favBtn.offsetWidth; favBtn.classList.add('pop');
+      toast(on ? '已加入收藏夹' : '已取消收藏');
+      if (state.view === 'fav' && !favManage) renderFav();
+      return;
+    }
     var a = e.target;
     while (a && a !== this && !(a.tagName === 'A' && a.className === 'hl')) a = a.parentNode;
     if (!a || a === this) return;
@@ -1183,6 +1343,458 @@
     if (!isNaN(no) && HERBS[no]){ navSeq = listSeq.slice(); openDetail(no, 'stack'); }
   });
 
+
+
+  // ================= 收藏夹 =================
+  function renderFav(){
+    var box = el('flist');
+    var ids = favs.slice().sort(function(a, b){ return a - b; });
+    var count = ids.length;
+    el('cnt').textContent = '收藏 ' + count + ' 味';
+    if (!count){
+      favManage = false; favSel = {};
+      box.className = 'fsec';
+      box.innerHTML = '<div class="empty" style="padding-top:78px"><b>♡</b>收藏夹还是空的<br><span style="font-size:12.5px">在药物详情页点「收藏」，这里就会记下来</span></div>';
+      el('fbatch').classList.remove('on');
+      return;
+    }
+    var selCount = 0;
+    ids.forEach(function(n){ if (favSel[n]) selCount++; });
+    var html = '<div class="fbar"><div class="ft">' +
+      (favManage ? '已选 <b id="favSelCnt">' + selCount + '</b> 味' : '共 <b>' + count + '</b> 味已收藏') +
+      '</div><button class="fmanage" id="favManageBtn">' + (favManage ? '完成' : '批量管理') + '</button></div>';
+    ids.forEach(function(no, i){
+      var h = HERBS[no]; if (!h) return;
+      html += '<div class="frow' + (favSel[no] ? ' on' : '') + '" data-no="' + no + '" style="animation-delay:' + Math.min(i, 10) * 24 + 'ms">' +
+        '<button class="fcheck" aria-label="选择' + esc(h.name) + '"></button>' +
+        '<button class="herb" data-i="' + no + '"><div class="h-main"><div class="h-top">' +
+        '<span class="h-name">' + esc(h.name) + '</span><span class="badge ' + h.level + '">' + h.level + '</span>' +
+        '</div><div class="h-eff">' + esc(h.effect || '课件未展开') + '</div></div>' +
+        '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button></div>';
+    });
+    box.innerHTML = html;
+    box.className = 'fsec' + (favManage ? ' managing' : '');
+    var fb = el('fbatch');
+    fb.innerHTML = '<button id="fbAll">全选</button><button id="fbDone" class="solid">完成</button><button id="fbDel" class="danger"' +
+      (selCount ? '' : ' disabled') + '>取消收藏' + (selCount ? '（' + selCount + '）' : '') + '</button>';
+    fb.classList.toggle('on', favManage);
+  }
+  el('flist').addEventListener('click', function(e){
+    if (e.target.closest('#favManageBtn')){
+      favManage = !favManage; if (!favManage) favSel = {};
+      renderFav(); return;
+    }
+    if (favManage){
+      var row = e.target.closest('.frow'); if (!row) return;
+      var no = +row.dataset.no;
+      if (favSel[no]) delete favSel[no]; else favSel[no] = true;
+      row.classList.toggle('on', !!favSel[no]);
+      var sc = 0; favs.forEach(function(n){ if (favSel[n]) sc++; });
+      var scEl = el('favSelCnt'); if (scEl) scEl.textContent = sc;
+      var delBtn = el('fbDel');
+      if (delBtn){ delBtn.disabled = !sc; delBtn.textContent = '取消收藏' + (sc ? '（' + sc + '）' : ''); }
+      return;
+    }
+    var b = e.target.closest('.herb'); if (!b) return;
+    openDetail(+b.dataset.i, 'push', favs.slice().sort(function(a, b){ return a - b; }));
+  });
+  el('fbatch').addEventListener('click', function(e){
+    var id = e.target && e.target.id;
+    if (id === 'fbAll'){
+      var allOn = favs.length && favs.every(function(n){ return favSel[n]; });
+      favSel = {}; if (!allOn) favs.forEach(function(n){ favSel[n] = true; });
+      renderFav(); return;
+    }
+    if (id === 'fbDone'){ favManage = false; favSel = {}; renderFav(); return; }
+    if (id === 'fbDel'){
+      var del = favs.filter(function(n){ return favSel[n]; });
+      if (!del.length) return;
+      favs = favs.filter(function(n){ return !favSel[n]; });
+      saveFavs(); favSel = {};
+      if (!favs.length) favManage = false;
+      toast('已取消收藏 ' + del.length + ' 味');
+      renderFav();
+      return;
+    }
+  });
+
+  // ================= 背诵 =================
+  var QZFIELDS = [
+    { k:'taste',    label:'性味',     get:function(h){ return h.taste || ''; } },
+    { k:'meridian', label:'归经',     get:function(h){ return h.meridian || ''; } },
+    { k:'loc',      label:'定位',     get:function(h){ return (h.loc || []).join('；'); } },
+    { k:'effect',   label:'功效',     get:function(h){ return h.effect || ''; } },
+    { k:'apps',     label:'应用',     get:function(h){ return (h.apps || []).map(function(a){ return a.t; }).join('；'); }, apps:true },
+    { k:'pairs',    label:'配伍',     get:function(h){ return qPairs(h).join('；'); }, pairs:true },
+    { k:'caution',  label:'使用注意', get:function(h){ return h.caution || ''; } }
+  ];
+  function qnorm(s){
+    return String(s == null ? '' : s).replace(/[\s，,。.；;：:、．·\-－—+＋（）()"'“”‘’《》【】\[\]\/]/g, '').toLowerCase();
+  }
+  function qPairs(h){
+    var out = [];
+    (h.apps || []).forEach(function(a){
+      var p = String(a.p || '');
+      if (!p) return;
+      p.split(/[；;]/).forEach(function(chunk){
+        chunk = chunk.replace(/^[^：:]{1,8}[：:]/, '').trim();
+        if (!chunk) return;
+        if (/[-－]/.test(chunk)){ out.push(chunk); return; }
+        if (!/[+＋]/.test(chunk)) return;
+        chunk = chunk.replace(/^单用[，,]?或?/, '').trim();
+        if (!/[+＋]/.test(chunk) || /复方|随证|根据/.test(chunk)) return;
+        chunk = chunk.replace(/^[+＋]/, '').trim();
+        if (chunk) out.push(chunk);
+      });
+    });
+    return out;
+  }
+  function qDrugs(s){
+    var out = [];
+    String(s).split(/[、，,；;：:+\-－／\/\s]+/).forEach(function(tok){
+      if (!tok) return;
+      var hit = matchHerb(tok);
+      if (hit && out.indexOf(hit.name) < 0) out.push(hit.name);
+    });
+    return out;
+  }
+  var qVal = {}, qValIndex = {}, qBuilt = false;
+  function qBuild(){
+    if (qBuilt) return;
+    qBuilt = true;
+    QZFIELDS.forEach(function(f){ qVal[f.k] = {}; qValIndex[f.k] = {}; });
+    HERBS.forEach(function(h){
+      QZFIELDS.forEach(function(f){
+        var raw = f.get(h);
+        if (!raw) return;
+        if (f.pairs){
+          var arr = [];
+          qPairs(h).forEach(function(ch){
+            var n = qnorm(ch);
+            if (!n || arr.some(function(x){ return x.norm === n; })) return;
+            var drugs = qDrugs(ch);
+            if (drugs.indexOf(h.name) < 0) drugs.unshift(h.name);
+            arr.push({ raw: ch, norm: n, drugs: drugs });
+          });
+          qVal.pairs[h.no] = arr;
+          return;
+        }
+        var n = qnorm(raw);
+        if (!n) return;
+        var v = { raw: raw, norm: n };
+        if (f.apps){
+          var set = {};
+          (h.apps || []).forEach(function(a){ var t = qnorm(a.t); if (t) set[t] = true; });
+          v.set = set;
+        }
+        qVal[f.k][h.no] = v;
+        qValIndex[f.k][n] = (qValIndex[f.k][n] || 0) + 1;
+      });
+    });
+  }
+  function qshuffle(a){
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function qFinish(correct, wrongArr){
+    var opts = [{ d: correct, ok: true }].concat(wrongArr.map(function(x){ return { d: x, ok: false }; }));
+    opts = qshuffle(opts);
+    var ci = 0; opts.forEach(function(o, i){ if (o.ok) ci = i; });
+    return { options: opts, correct: ci };
+  }
+  function qMakeFwd(h, f){
+    var no = h.no;
+    if (f.pairs) return qMakePairs(h, 'fwd');
+    var val = qVal[f.k][no]; if (!val) return null;
+    var pool = qshuffle(HERBS), out = [], picked = [], used = {};
+    used[val.norm] = true;
+    for (var i = 0; i < pool.length && out.length < 3; i++){
+      var x = pool[i]; if (x.no === no) continue;
+      var v = qVal[f.k][x.no]; if (!v || used[v.norm]) continue;
+      if (f.apps){
+        var clash = false, j, t;
+        for (t in v.set){ if (val.set[t]){ clash = true; break; } }
+        if (clash) continue;
+        for (j = 0; j < picked.length && !clash; j++){
+          for (t in v.set){ if (picked[j][t]){ clash = true; break; } }
+        }
+        if (clash) continue;
+        picked.push(v.set);
+      } else {
+        if (v.norm.indexOf(val.norm) >= 0 || val.norm.indexOf(v.norm) >= 0) continue;
+      }
+      used[v.norm] = true; out.push(v.raw);
+    }
+    if (out.length < 3) return null;
+    var fin = qFinish(val.raw, out);
+    return {
+      herb: no, field: f.k, label: f.label, dir: 'fwd',
+      prompt: '<span class="qtag">' + f.label + '</span><b>' + esc(h.name) + '</b> 的' + f.label + '是？',
+      options: fin.options, correct: fin.correct,
+      why: '<b>' + esc(h.name) + '</b> · ' + f.label + '：' + esc(val.raw)
+    };
+  }
+  function qMakeRev(h, f){
+    var no = h.no;
+    if (f.pairs) return qMakePairs(h, 'rev');
+    var val = qVal[f.k][no]; if (!val) return null;
+    if (qValIndex[f.k][val.norm] !== 1) return null;     // 内容必须全网唯一，避免「看内容选药」有歧义
+    var pool = qshuffle(HERBS), out = [];
+    for (var i = 0; i < pool.length && out.length < 3; i++){
+      var x = pool[i]; if (x.no === no) continue;
+      var v = qVal[f.k][x.no]; if (!v) continue;
+      if (f.apps){
+        var sup = true, t;
+        for (t in val.set){ if (!v.set[t]){ sup = false; break; } }
+        if (sup) continue;                               // 干扰项的「应用」完全覆盖正确答案，容易混淆
+      } else {
+        if (v.norm.indexOf(val.norm) >= 0 || val.norm.indexOf(v.norm) >= 0) continue;
+      }
+      if (out.indexOf(x.name) < 0) out.push(x.name);
+    }
+    if (out.length < 3) return null;
+    var fin = qFinish(h.name, out);
+    return {
+      herb: no, field: f.k, label: f.label, dir: 'rev',
+      prompt: '<span class="qtag">' + f.label + '</span><span class="qdir">看内容选药</span>' +
+              '<div class="qrev-t">『' + esc(val.raw) + '』</div>' +
+              '<div class="qsub">这是哪味药的' + f.label + '？</div>',
+      options: fin.options, correct: fin.correct,
+      why: '<b>' + esc(h.name) + '</b> · ' + f.label + '：' + esc(val.raw)
+    };
+  }
+  var QPAIR_OWNERS = null;
+  function qPairIndex(){
+    if (QPAIR_OWNERS) return QPAIR_OWNERS;
+    QPAIR_OWNERS = {};
+    HERBS.forEach(function(h){
+      var seen = {};
+      (qVal.pairs[h.no] || []).forEach(function(p){
+        if (!seen[p.norm]){ seen[p.norm] = true; (QPAIR_OWNERS[p.norm] = QPAIR_OWNERS[p.norm] || []).push(h.no); }
+      });
+    });
+    return QPAIR_OWNERS;
+  }
+  function qMakePairs(h, dir){
+    var chunks = qVal.pairs[h.no] || [];
+    if (!chunks.length) return null;
+    if (dir === 'fwd'){
+      var c = chunks[Math.floor(Math.random() * chunks.length)];
+      var bad = {}; chunks.forEach(function(x){ bad[x.norm] = true; });
+      var drugs = c.drugs.slice(); drugs.push(h.name);
+      var pool = [];
+      qshuffle(HERBS).forEach(function(x){ (qVal.pairs[x.no] || []).forEach(function(p){ pool.push(p); }); });
+      pool = qshuffle(pool);
+      var out = [], used = {};
+      for (var i = 0; i < pool.length && out.length < 3; i++){
+        var it = pool[i];
+        if (bad[it.norm] || used[it.norm] || !it.drugs.length) continue;
+        var clash = false;
+        for (var d = 0; d < it.drugs.length; d++){ if (drugs.indexOf(it.drugs[d]) >= 0){ clash = true; break; } }
+        if (clash) continue;
+        used[it.norm] = true; out.push(it.raw);
+      }
+      if (out.length < 3) return null;
+      var fin = qFinish(c.raw, out);
+      return {
+        herb: h.no, field: 'pairs', label: '配伍', dir: 'fwd',
+        prompt: '<span class="qtag">配伍</span><b>' + esc(h.name) + '</b> 应用中的一组配伍是？',
+        options: fin.options, correct: fin.correct,
+        why: '<b>' + esc(h.name) + '</b> · 配伍：' + esc(c.raw)
+      };
+    }
+    var idx = qPairIndex();
+    var uniq = chunks.filter(function(p){ return (idx[p.norm] || []).length === 1; });
+    if (!uniq.length) return null;
+    var ch = uniq[Math.floor(Math.random() * uniq.length)];
+    var out2 = [];
+    qshuffle(HERBS).forEach(function(x){
+      if (out2.length >= 3 || x.no === h.no) return;
+      if (ch.drugs.indexOf(x.name) >= 0) return;
+      var owns = qVal.pairs[x.no] || [];
+      for (var k = 0; k < owns.length; k++){ if (owns[k].norm === ch.norm) return; }
+      out2.push(x.name);
+    });
+    if (out2.length < 3) return null;
+    var fin2 = qFinish(h.name, out2);
+    return {
+      herb: h.no, field: 'pairs', label: '配伍', dir: 'rev',
+      prompt: '<span class="qtag">配伍</span><span class="qdir">看内容选药</span>' +
+              '<div class="qrev-t">『' + esc(ch.raw) + '』</div>' +
+              '<div class="qsub">这一组配伍见于哪味药的应用？</div>',
+      options: fin2.options, correct: fin2.correct,
+      why: '<b>' + esc(h.name) + '</b> · 配伍：' + esc(ch.raw)
+    };
+  }
+  var qz = { levels:{}, chaps:{}, fav:false, dir:'mix', count:10, playing:false, finished:false,
+             questions:[], idx:0, chosen:-1, right:0, wrong:[], total:0 };
+  function qzPool(){
+    var any = Object.keys(qz.levels).length || Object.keys(qz.chaps).length || qz.fav;
+    if (!any) return HERBS.slice();
+    return HERBS.filter(function(h){
+      return qz.levels[h.level] || qz.chaps[h.chapter] || (qz.fav && isFav(h.no));
+    });
+  }
+  function qzBuildQuestions(pool, count){
+    qBuild();
+    var list = [], seen = {};
+    var herbs = qshuffle(pool);
+    var tryOne = function(h, limit){
+      var fs = qshuffle(QZFIELDS);
+      if (limit) fs = fs.slice(0, limit);
+      for (var i = 0; i < fs.length; i++){
+        var f = fs[i], key = h.no + ':' + f.k;
+        if (seen[key]) continue;
+        var order = qz.dir === 'mix' ? (Math.random() < 0.5 ? ['fwd','rev'] : ['rev','fwd']) : [qz.dir];
+        for (var d = 0; d < order.length; d++){
+          var q = order[d] === 'fwd' ? qMakeFwd(h, f) : qMakeRev(h, f);
+          if (q){ seen[key] = true; list.push(q); return true; }
+        }
+      }
+      return false;
+    };
+    for (var pass = 0; pass < 4 && list.length < count; pass++){
+      for (var i = 0; i < herbs.length && list.length < count; i++){
+        var h = herbs[i];
+        if (pass === 0){
+          if (list.some(function(x){ return x.herb === h.no; })) continue;
+          tryOne(h, 3);
+        } else {
+          tryOne(h, 0);
+        }
+      }
+    }
+    return list;
+  }
+  function qzStart(){
+    var pool = qzPool();
+    if (!pool.length){ toast('这个范围里没有药物，换个筛选试试'); return; }
+    var qs = qzBuildQuestions(pool, qz.count || 10);
+    if (!qs.length){ toast('这个范围里题目不够，放宽筛选或改题型试试'); return; }
+    qz.questions = qs; qz.idx = 0; qz.chosen = -1; qz.right = 0; qz.wrong = [];
+    qz.total = qs.length; qz.playing = true; qz.finished = false;
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function renderQuiz(){
+    var box = el('quiz');
+    if (qz.playing){ renderQuizPlay(); return; }
+    if (qz.finished){ renderQuizDone(); return; }
+    el('cnt').textContent = '背诵';
+    var pool = qzPool();
+    var html = '<div class="qgroup"><h4>等级（可多选）</h4><div class="qchips">';
+    LEVELS.forEach(function(lv){
+      html += '<button class="qchip' + (qz.levels[lv] ? ' on' : '') + '" data-qk="level" data-v="' + lv + '">' + lv + '<em>' + counts[lv] + '</em></button>';
+    });
+    html += '</div></div>';
+    html += '<div class="qgroup"><h4>章节（可多选）</h4><div class="qchips">';
+    CHAPTERS.forEach(function(c){
+      html += '<button class="qchip' + (qz.chaps[c.name] ? ' on' : '') + '" data-qk="chap" data-v="' + esc(c.name) + '">' + esc(c.name) + '<em>' + c.n + '</em></button>';
+    });
+    html += '</div></div>';
+    html += '<div class="qgroup"><h4>收藏夹</h4><div class="qchips">' +
+      '<button class="qchip' + (qz.fav ? ' on' : '') + '" data-qk="fav">我的收藏<em>' + favs.length + '</em></button>' +
+      '</div></div>';
+    html += '<div class="qgroup"><h4>题型</h4><div class="qseg">' +
+      '<button data-dir="mix"' + (qz.dir === 'mix' ? ' class="on"' : '') + '>混合</button>' +
+      '<button data-dir="fwd"' + (qz.dir === 'fwd' ? ' class="on"' : '') + '>看药选内容</button>' +
+      '<button data-dir="rev"' + (qz.dir === 'rev' ? ' class="on"' : '') + '>看内容选药</button>' +
+      '</div></div>';
+    html += '<div class="qgroup"><h4>题量</h4><div class="qseg">' +
+      [10, 20, 30, 50].map(function(n){ return '<button data-count="' + n + '"' + (qz.count === n ? ' class="on"' : '') + '>' + n + ' 题</button>'; }).join('') +
+      '</div></div>';
+    html += '<div class="qpool">当前范围：<b>' + pool.length + '</b> 味药 · 选多个分类时取并集，不选＝全部</div>';
+    html += '<button class="qstart" id="qStart"' + (pool.length ? '' : ' disabled') + '>开始背诵</button>';
+    html += '<div class="qpool" style="margin-top:14px">题目从性味、归经、定位（有才出）、功效、应用、配伍、使用注意里出，四个选项互不包含、互不重叠；「看内容选药」只选全网唯一的描述，所以性味、归经这类重合多的内容基本只会以「看药选内容」出现。</div>';
+    box.innerHTML = html;
+  }
+  function renderQuizPlay(){
+    var q = qz.questions[qz.idx];
+    if (!q){ qz.playing = false; renderQuiz(); return; }
+    var total = qz.questions.length;
+    el('cnt').textContent = '背诵 · 第 ' + (qz.idx + 1) + '/' + total + ' 题';
+    var pct = Math.round((qz.idx + (qz.chosen >= 0 ? 1 : 0)) / total * 100);
+    var html = '<div class="qhead"><span>背诵 · 第 ' + (qz.idx + 1) + ' / ' + total + ' 题</span><span>答对 ' + qz.right + '</span></div>' +
+      '<div class="qbar"><i id="qbarIn" style="width:' + pct + '%"></i></div>' +
+      '<div class="qcard" id="qcard"><div class="qask">' + q.prompt + '</div><div class="qopts" id="qopts">';
+    var keys = ['A','B','C','D'];
+    q.options.forEach(function(o, i){
+      html += '<button class="qopt" data-i="' + i + '"><span class="k">' + keys[i] + '</span><span>' + esc(o.d) + '</span></button>';
+    });
+    html += '</div><div id="qafter"></div></div>' +
+      '<button class="qstart" id="qQuit" style="background:transparent;color:var(--ink-2);border:1px solid var(--line);box-shadow:none;height:42px;font-size:13.5px">退出本轮</button>';
+    el('quiz').innerHTML = html;
+  }
+  function qzAnswer(i){
+    var q = qz.questions[qz.idx];
+    if (!q || qz.chosen >= 0) return;
+    qz.chosen = i;
+    var ok = q.options[i].ok;
+    if (ok) qz.right++; else qz.wrong.push({ q: q, chosen: i });
+    var opts = el('qopts').children;
+    for (var k = 0; k < opts.length; k++){
+      opts[k].disabled = true;
+      if (q.options[k].ok) opts[k].classList.add('ok');
+      if (k === i && !ok) opts[k].classList.add('bad', 'shake');
+    }
+    var pct = Math.round((qz.idx + 1) / qz.questions.length * 100);
+    var bar = el('qbarIn'); if (bar) bar.style.width = pct + '%';
+    var after = el('qafter');
+    after.innerHTML = '<div class="qwhy">' + (ok ? '答对了 ✓ ' : '') + q.why + '</div>' +
+      '<button class="qnext" id="qNext">' + (qz.idx === qz.questions.length - 1 ? '查看结果' : '下一题') + '</button>';
+  }
+  function renderQuizDone(){
+    var total = qz.total || qz.questions.length;
+    var pct = total ? Math.round(qz.right / total * 100) : 0;
+    el('cnt').textContent = '背诵 · 完成';
+    var html = '<div class="qcard qdone"><div class="big">' + pct + '%</div><div class="lbl">答对 ' + qz.right + ' / ' + total + '</div>';
+    if (qz.wrong.length){
+      html += '<div class="qwrong"><h4>错题回顾</h4>' + qz.wrong.map(function(w){
+        var q = w.q, h = HERBS[q.herb];
+        var corr = q.options.filter(function(o){ return o.ok; })[0];
+        return '<div class="it"><b>' + esc(h.name) + ' · ' + esc(q.label) + '</b>' +
+               '<span>正确答案：<em>' + esc(corr ? corr.d : '') + '</em></span></div>';
+      }).join('') + '</div>';
+    } else {
+      html += '<div class="qpool" style="margin:12px 0 0">全对，漂亮</div>';
+    }
+    html += '</div>' +
+      '<button class="qstart" id="qAgain">再来一轮</button>' +
+      '<button class="qstart" id="qFilter" style="background:transparent;color:var(--ink-2);border:1px solid var(--line);box-shadow:none;margin-top:10px">修改筛选</button>';
+    el('quiz').innerHTML = html;
+  }
+  el('quiz').addEventListener('click', function(e){
+    var t = e.target;
+    if (!t.closest) return;
+    var opt = t.closest('.qopt');
+    if (opt && !opt.disabled){ qzAnswer(+opt.dataset.i); return; }
+    if (t.closest('#qNext')){
+      qz.idx++; qz.chosen = -1;
+      if (qz.idx >= qz.questions.length){ qz.playing = false; qz.finished = true; renderQuiz(); }
+      else renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (t.closest('#qQuit')){ qz.playing = false; qz.finished = false; renderQuiz(); return; }
+    if (t.closest('#qStart')){ qzStart(); return; }
+    if (t.closest('#qAgain')){ qz.playing = false; qz.finished = false; qzStart(); return; }
+    if (t.closest('#qFilter')){ qz.playing = false; qz.finished = false; renderQuiz(); return; }
+    var chip = t.closest('.qchip');
+    if (chip){
+      var k = chip.dataset.qk, v = chip.dataset.v;
+      if (k === 'level'){ if (qz.levels[v]) delete qz.levels[v]; else qz.levels[v] = true; }
+      else if (k === 'chap'){ if (qz.chaps[v]) delete qz.chaps[v]; else qz.chaps[v] = true; }
+      else if (k === 'fav'){ qz.fav = !qz.fav; }
+      renderQuiz(); return;
+    }
+    var dirb = t.closest('[data-dir]');
+    if (dirb){ qz.dir = dirb.dataset.dir; renderQuiz(); return; }
+    var cb = t.closest('[data-count]');
+    if (cb){ qz.count = +cb.dataset.count; renderQuiz(); return; }
+  });
 
   // ================= 使用日志 =================
   (function(){
