@@ -722,12 +722,12 @@
   function lkind(k){ return LK.indexOf(k) >= 0 ? k : '其他'; }
   function lgroup(k){ var v = lkind(k); return (v === '专药' || v === '主药') ? '其他' : v; }
   var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all', lk:'all' };
-  var APP_VER = '1.8.3', APP_CODE = 15;
+  var APP_VER = '1.8.4', APP_CODE = 16;
   var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
   var APK_URL = DL_BASE + 'zhongyao-latest.apk';  // 固定文件名，更新时覆盖同名文件即可
   var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
   var NAME2I = {"麻黄":0,"桂枝":1,"紫苏叶":2,"荆芥":3,"防风":4,"羌活":5,"白芷":6,"生姜":7,"香薷":8,"细辛":9,"藁本":10,"苍耳子":11,"辛夷":12,"薄荷":13,"牛蒡子":14,"桑叶":15,"菊花":16,"柴胡":17,"葛根":18,"蝉蜕":19,"蔓荆子":20,"升麻":21,"淡豆豉":22,"石膏":23,"知母":24,"栀子":25,"夏枯草":26,"芦根":27,"天花粉":28,"淡竹叶":29,"决明子":30,"黄芩":31,"黄连":32,"黄柏":33,"龙胆":34,"苦参":35,"秦皮":36,"白鲜皮":37,"金银花":38,"连翘":39,"板蓝根":40,"蒲公英":41,"鱼腥草":42,"射干":43,"白头翁":44,"穿心莲":45,"大青叶":46,"青黛":47,"贯众":48,"野菊花":49,"土茯苓":50,"山豆根":51,"白花蛇舌草":52,"熊胆":53,"紫花地丁":54,"重楼":55,"大血藤":56,"败酱草":57,"生地黄":58,"玄参":59,"牡丹皮":60,"赤芍":61,"紫草":62,"水牛角":63,"青蒿":64,"地骨皮":65,"银柴胡":66,"胡黄连":67,"白薇":68,"大黄":69,"芒硝":70,"番泻叶":71,"芦荟":72,"火麻仁":73,"郁李仁":74,"甘遂":76,"巴豆":77,"牵牛子":78,"京大戟":79,"芫花":80,"商陆":81,"独活":82,"木瓜":83,"威灵仙":84,"川乌":85,"蕲蛇":86,"秦艽":87,"防己":88,"豨莶草":89,"络石藤":90,"雷公藤":91,"桑寄生":92,"五加皮":93,"狗脊":94,"藿香":95,"苍术":96,"厚朴":97,"砂仁":98,"豆蔻":99,"佩兰":100,"草果":101,"茯苓":102,"薏苡仁":103,"泽泻":104,"猪苓":105,"香加皮":106,"车前子":107,"滑石":108,"木通":109,"石韦":110,"瞿麦":111,"地肤子":112,"海金沙":113,"萆薢":114,"茵陈":115,"金钱草":116,"虎杖":117,"附子":118,"干姜":119,"肉桂":120,"吴茱萸":121,"小茴香":122,"丁香":123,"高良姜":124,"花椒":125,"胡椒":126,"荜茇":127,"荜澄茄":128,"陈皮":129,"枳实":130,"木香":131,"香附":132,"青皮":133,"沉香":134,"川楝子":135,"薤白":136,"檀香":137,"乌药":138,"荔枝核":139,"佛手":140,"柿蒂":141,"山楂":142,"六神曲":143,"麦芽":144,"莱菔子":145,"鸡内金":146,"稻芽":147,"使君子":148,"苦楝皮":149,"槟榔":150,"南瓜子":151,"鹤草芽":152,"雷丸":153,"鹤虱":154,"榧子":155,"小蓟":156,"地榆":157,"大蓟":158,"槐花":159,"侧柏叶":160,"白茅根":161,"苎麻根":162,"三七":163,"茜草":164,"蒲黄":165,"白及":166,"仙鹤草":167,"棕榈炭":168,"血余炭":169,"艾叶":170,"炮姜":171,"川芎":172,"郁金":173,"延胡索":174,"姜黄":175,"乳香":176,"没药":177,"五灵脂":178,"丹参":179,"红花":180,"桃仁":181,"益母草":182,"牛膝":183,"鸡血藤":184,"土鳖虫":185,"马钱子":186,"自然铜":187,"苏木":188,"骨碎补":189,"血竭":190,"莪术":191,"水蛭":192,"三棱":193,"半夏":194,"天南星":195,"禹白附":196,"白芥子":197,"皂荚":198,"旋覆花":199,"白前":200,"川贝母":201,"浙贝母":202,"瓜蒌":203,"桔梗":204,"竹茹":205,"竹沥":206,"天竺黄":207,"前胡":208,"海藻":209,"昆布":210,"黄药子":211,"海蛤壳":212,"苦杏仁":213,"紫苏子":214,"百部":215,"桑白皮":216,"葶苈子":217,"紫菀":218,"款冬花":219,"马兜铃":220,"枇杷叶":221,"白果":222,"朱砂":223,"龙骨":224,"磁石":225,"琥珀":226,"酸枣仁":227,"首乌藤":228,"合欢皮":229,"柏子仁":230,"远志":231,"石决明":232,"牡蛎":233,"代赭石":234,"珍珠母":235,"刺蒺藜":236,"罗布麻":237,"羚羊角":238,"牛黄":239,"钩藤":240,"天麻":241,"地龙":242,"全蝎":243,"蜈蚣":244,"僵蚕":245,"珍珠":246,"麝香":247,"石菖蒲":248,"冰片":249,"苏合香":250,"人参":251,"党参":252,"黄芪":253,"白术":254,"甘草":255,"西洋参":256,"山药":257,"大枣":258,"太子参":259,"白扁豆":260,"蜂蜜":261,"鹿茸":262,"淫羊藿":263,"杜仲":264,"续断":265,"菟丝子":266,"紫河车":267,"巴戟天":268,"补骨脂":269,"肉苁蓉":270,"益智仁":271,"沙苑子":272,"蛤蚧":273,"冬虫夏草":274,"当归":275,"熟地黄":276,"何首乌":277,"白芍":278,"阿胶":279,"北沙参":280,"麦门冬":281,"龟甲":282,"鳖甲":283,"天门冬":284,"玉竹":285,"石斛":286,"百合":287,"枸杞子":288,"南沙参":289,"黄精":290,"墨旱莲":291,"女贞子":292,"麻黄根":293,"浮小麦":294,"五味子":295,"乌梅":296,"诃子":297,"肉豆蔻":298,"五倍子":299,"赤石脂":300,"山茱萸":301,"桑螵蛸":302,"莲子":303,"海螵蛸":304,"芡实":305,"覆盆子":306,"金樱子":307,"硫黄":308,"雄黄":309,"白矾":310,"蛇床子":311,"蟾酥":312,"土荆皮":313,"蜂房":314,"大蒜":315,"升药":316,"炉甘石":317,"硼砂":318,"砒石":319,"铅丹":320,"神曲":143};                       // 药名 -> 下标（只含有内容的药）
-  var LOCAL_LOG = {"updatedAt":"2026-12-14 19:40","versions":[{"versionName":"1.8.2","versionCode":14,"date":"2026-12-14","notes":["新增：错题本与收藏错题，答错的题自动收进错题本，可收藏、删除、清空","新增：背诵可按次分类（如发散风寒药）多选筛选，错题本 / 收藏错题也能单独出题","新增：做题时可查看上一题，已答的题保留作答与解析","优化：选出答案后所有选项都给出原因，题干与选项里的药名都能点开单独查看","修复：每日自动检查更新按「日期+版本」记录，更新版本后当天会重新检查；联网检查兼容 gzip 与 BOM"]},{"versionName":"1.8.1","versionCode":13,"date":"2026-12-14","notes":["优化：配伍题写明治疗什么适应症（如「薄荷 治麻疹不透、风疹瘙痒时的配伍是？」）","新增：背错时在每个选项下给出简短原因（出处/对照），一眼看出错在哪","优化：从详情页配伍药名点进去的是单独查看，左右滑和箭头不再切换当前列表前后药物"]},{"versionName":"1.8.0","versionCode":12,"date":"2026-12-14","notes":["新增：收藏夹，详情页点「收藏」，主页「收藏」里集中查看，支持全选/批量取消收藏","新增：背诵板块，按等级/章节/收藏夹多选筛选（并集），性味/归经/定位/功效/应用/配伍/使用注意四选一，支持看药选内容与看内容选药","优化：页签滑动指示条、视图切换、详情切换、收藏与答题反馈动画"]},{"versionName":"1.7.3","versionCode":11,"date":"2026-12-14","notes":["修复：药材名按课件标题显示，「紫苏」改为「紫苏叶」，配伍里的紫苏叶现在能直接跳转","修复：改名后搜索、区分、定位里的名称同步更新"]},{"versionName":"1.7.2","versionCode":10,"date":"2026-12-14","notes":["修复：从详情页点配伍跳到另一味药后，返回会退回列表，现在回到上一层详情","修复：配伍里的药名改成整词精确匹配，紫苏叶不再被当成紫苏","修复：同类问题一并处理，茯苓皮、生姜皮、半夏曲、艾叶炭等不再指向父类药物"]},{"versionName":"1.7.1","versionCode":9,"date":"2026-12-13","notes":["移除：服务端对接和安装上报，回到纯静态离线版","移除：右下角反馈入口，界面只剩内容本身","优化：设置面板更简洁，去掉未配置的通道信息"]},{"versionName":"1.5","versionCode":6,"date":"2026-12-13","notes":["新增：配伍里的药名可直接点进详情页（课件没有内容的药不跳转）","新增：设置里的使用日志（历史公告 + 版本更新）"]},{"versionName":"1.4","versionCode":5,"date":"2026-12-13","notes":["新增：每天首次打开自动检查更新，发现新版弹窗提示","新增：弹窗里列出本次更新内容，可立即更新或暂不更新"]},{"versionName":"1.3","versionCode":4,"date":"2026-12-13","notes":["新增：定位分区，106 条要药/常用药记录","修复：详情页返回时列表跳动"]},{"versionName":"1.2","versionCode":3,"date":"2026-12-13","notes":["新增：左右滑切换同一分类下的下一味药（区分、定位分区同步）","新增：切药滑动动画"]},{"versionName":"1.1","versionCode":2,"date":"2026-12-13","notes":["新增：详情页、设置面板、版本展示","新增：返回手势修复"]},{"versionName":"1.0","versionCode":1,"date":"2026-12-13","notes":["首个版本：321 味药、章节分类、掌握/熟悉/了解筛选"]}],"announcements":[]};                 // 版本更新 + 历史公告（构建时注入）
+  var LOCAL_LOG = {"updatedAt":"2026-12-14","versions":[{"versionName":"1.8.4","versionCode":16,"date":"2026-12-14","notes":["优化：总分类、次分类统一为折叠展开，收起时全部隐藏，已选分类保留","优化：背诵首页删掉题库来源里的查看错题本入口，错题本走顶部卡片","优化：作答后不再显示“答对了/答错了”提示块，选项原因直接标在选项下方"]},{"versionName":"1.8.3","versionCode":15,"date":"2026-12-14","notes":["新增：题卡上「查看错题本」，可查看当前题目的错题，返回时保留作答","新增：结果页「错题回顾」右侧提供查看错题本入口","优化：背诵首页顶部加入错题本入口，显示错题数与收藏错题数","优化：题干、选项和选项原因里的药名都可点击查看详情","优化：次分类默认折叠，可按需展开或收起","优化：页面切换、弹层与按钮反馈动画"]},{"versionName":"1.8.2","versionCode":14,"date":"2026-12-14","notes":["新增：错题本与收藏错题，答错的题自动收进错题本，可收藏、删除、清空","新增：背诵可按次分类（如发散风寒药）多选筛选，错题本 / 收藏错题也能单独出题","新增：做题时可查看上一题，已答的题保留作答与解析","优化：选出答案后所有选项都给出原因，题干与选项里的药名都能点开单独查看","修复：每日自动检查更新按「日期+版本」记录，更新版本后当天会重新检查；联网检查兼容 gzip 与 BOM"]},{"versionName":"1.8.1","versionCode":13,"date":"2026-12-14","notes":["优化：配伍题写明治疗什么适应症（如「薄荷 治麻疹不透、风疹瘙痒时的配伍是？」）","新增：背错时在每个选项下给出简短原因（出处/对照），一眼看出错在哪","优化：从详情页配伍药名点进去的是单独查看，左右滑和箭头不再切换当前列表前后药物"]},{"versionName":"1.8.0","versionCode":12,"date":"2026-12-14","notes":["新增：收藏夹，详情页点「收藏」，主页「收藏」里集中查看，支持全选/批量取消收藏","新增：背诵板块，按等级/章节/收藏夹多选筛选（并集），性味/归经/定位/功效/应用/配伍/使用注意四选一，支持看药选内容与看内容选药","优化：页签滑动指示条、视图切换、详情切换、收藏与答题反馈动画"]},{"versionName":"1.7.3","versionCode":11,"date":"2026-12-14","notes":["修复：药材名按课件标题显示，「紫苏」改为「紫苏叶」，配伍里的紫苏叶现在能直接跳转","修复：改名后搜索、区分、定位里的名称同步更新"]},{"versionName":"1.7.2","versionCode":10,"date":"2026-12-14","notes":["修复：从详情页点配伍跳到另一味药后，返回会退回列表，现在回到上一层详情","修复：配伍里的药名改成整词精确匹配，紫苏叶不再被当成紫苏","修复：同类问题一并处理，茯苓皮、生姜皮、半夏曲、艾叶炭等不再指向父类药物"]},{"versionName":"1.7.1","versionCode":9,"date":"2026-12-13","notes":["移除：服务端对接和安装上报，回到纯静态离线版","移除：右下角反馈入口，界面只剩内容本身","优化：设置面板更简洁，去掉未配置的通道信息"]},{"versionName":"1.5","versionCode":6,"date":"2026-12-13","notes":["新增：配伍里的药名可直接点进详情页（课件没有内容的药不跳转）","新增：设置里的使用日志（历史公告 + 版本更新）"]},{"versionName":"1.4","versionCode":5,"date":"2026-12-13","notes":["新增：每天首次打开自动检查更新，发现新版弹窗提示","新增：弹窗里列出本次更新内容，可立即更新或暂不更新"]},{"versionName":"1.3","versionCode":4,"date":"2026-12-13","notes":["新增：定位分区，106 条要药/常用药记录","修复：详情页返回时列表跳动"]},{"versionName":"1.2","versionCode":3,"date":"2026-12-13","notes":["新增：左右滑切换同一分类下的下一味药（区分、定位分区同步）","新增：切药滑动动画"]},{"versionName":"1.1","versionCode":2,"date":"2026-12-13","notes":["新增：详情页、设置面板、版本展示","新增：返回手势修复"]},{"versionName":"1.0","versionCode":1,"date":"2026-12-13","notes":["首个版本：321 味药、章节分类、掌握/熟悉/了解筛选"]}],"announcements":[]};                 // 版本更新 + 历史公告（构建时注入）
   var GH_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/data/';
   var ANNO_URL = GH_BASE + 'announcements.json';
   var HIST_URL = GH_BASE + 'history.json';
@@ -1827,7 +1827,7 @@
   })();
 
   var qz = { levels:{}, chaps:{}, sections:{}, fav:false, wb:false, wbfav:false,
-             dir:'mix', count:10, playing:false, finished:false, wbOpen:false, wbTab:'all', secOpen:false, _secAnim:false, _resume:null,
+             dir:'mix', count:10, playing:false, finished:false, wbOpen:false, wbTab:'all', chapOpen:false, secOpen:false, _chapAnim:false, _secAnim:false, _resume:null,
              questions:[], idx:0, chosen:-1, right:0, wrong:[], total:0 };
 
   function qzAnyFilter(){
@@ -1929,35 +1929,34 @@
       html += '<button class="qchip' + (qz.levels[lv] ? ' on' : '') + '" data-qk="level" data-v="' + lv + '">' + lv + '<em>' + counts[lv] + '</em></button>';
     });
     html += '</div></div>';
-    html += '<div class="qgroup"><h4>总分类（可多选）</h4><div class="qchips">';
-    CHAPTERS.forEach(function(c){
-      html += '<button class="qchip' + (qz.chaps[c.name] ? ' on' : '') + '" data-qk="chap" data-v="' + esc(c.name) + '">' + esc(c.name) + '<em>' + c.n + '</em></button>';
-    });
-    html += '</div></div>';
+    var chapSel = Object.keys(qz.chaps).length;
+    html += '<div class="qgroup"><h4 class="qh4row"><span>总分类（可多选）' + (chapSel ? ' · 已选 ' + chapSel + ' 项' : '') + '</span>' +
+      '<button class="qmore" data-qk="chapopen">' + (qz.chapOpen ? '收起 ▴' : '展开 ▾') + '</button></h4>';
+    if (qz.chapOpen){
+      html += '<div class="qchips' + (qz._chapAnim ? ' qanim' : '') + '">';
+      CHAPTERS.forEach(function(c){
+        html += '<button class="qchip' + (qz.chaps[c.name] ? ' on' : '') + '" data-qk="chap" data-v="' + esc(c.name) + '">' + esc(c.name) + '<em>' + c.n + '</em></button>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+    qz._chapAnim = false;
     var secSel = Object.keys(qz.sections).length;
-    var secVis;
-    if (qz.secOpen) secVis = SECTIONS.slice();
-    else {
-      var restSec = SECTIONS.filter(function(sec){ return !qz.sections[sec.name]; });
-      var keepSec = Math.max(6 - secSel, 4);
-      secVis = SECTIONS.filter(function(sec){ return qz.sections[sec.name] || restSec.indexOf(sec) < keepSec; });
-    }
     html += '<div class="qgroup"><h4 class="qh4row"><span>次分类（可多选）' + (secSel ? ' · 已选 ' + secSel + ' 项' : '') + '</span>' +
-      '<button class="qmore" data-qk="secopen">' + (qz.secOpen ? '收起 ▴' : '展开全部 ' + SECTIONS.length + ' ▾') + '</button></h4>' +
-      '<div class="qchips' + (qz._secAnim ? ' qanim' : '') + '">';
-    secVis.forEach(function(sec){
-      html += '<button class="qchip' + (qz.sections[sec.name] ? ' on' : '') + '" data-qk="sec" data-v="' + esc(sec.name) + '">' + esc(sec.name) + '<em>' + sec.n + '</em></button>';
-    });
-    if (!qz.secOpen && secVis.length < SECTIONS.length){
-      html += '<button class="qchip qmorechip" data-qk="secopen">还有 ' + (SECTIONS.length - secVis.length) + ' 个 ▾</button>';
+      '<button class="qmore" data-qk="secopen">' + (qz.secOpen ? '收起 ▴' : '展开 ▾') + '</button></h4>';
+    if (qz.secOpen){
+      html += '<div class="qchips' + (qz._secAnim ? ' qanim' : '') + '">';
+      SECTIONS.forEach(function(sec){
+        html += '<button class="qchip' + (qz.sections[sec.name] ? ' on' : '') + '" data-qk="sec" data-v="' + esc(sec.name) + '">' + esc(sec.name) + '<em>' + sec.n + '</em></button>';
+      });
+      html += '</div>';
     }
-    html += '</div></div>';
+    html += '</div>';
     qz._secAnim = false;
     html += '<div class="qgroup"><h4>题库来源</h4><div class="qchips">' +
       '<button class="qchip' + (qz.fav ? ' on' : '') + '" data-qk="fav">我的收藏<em>' + favs.length + '</em></button>' +
       '<button class="qchip' + (qz.wb ? ' on' : '') + '" data-qk="wb">错题本<em>' + wb.length + '</em></button>' +
       '<button class="qchip' + (qz.wbfav ? ' on' : '') + '" data-qk="wbfav">收藏错题<em>' + wbf.length + '</em></button>' +
-      '<button class="qchip qwopen" data-qk="wbopen">查看错题本</button>' +
       '</div><div class="qhint">' + (wbMode ? '当前从错题本里抽题，等级 / 分类用来缩小错题范围' : '「我的收藏」可与等级 / 分类并选；错题本、收藏错题是单独抽题的来源') + '</div></div>';
     html += '<div class="qgroup"><h4>题型</h4><div class="qseg">' +
       '<button data-dir="mix"' + (qz.dir === 'mix' ? ' class="on"' : '') + '>混合</button>' +
@@ -2092,7 +2091,7 @@
     html += '</div>';
     if (answered){
       var corr = q.options[q.chosen].ok;
-      html += '<div id="qafter"><div class="qwhy" id="qwhy">' + (corr ? '答对了 ✓ ' : '') + q.why + '</div>';
+      html += '<div id="qafter">';
       if (!corr){
         var wk = recKeyOf(q), fv = wbIsFav(wk);
         html += '<button class="qwf' + (fv ? ' on' : '') + '" data-wf="' + esc(wk) + '">' + (fv ? '★ 已收藏错题' : '☆ 收藏错题') + '</button>';
@@ -2106,7 +2105,6 @@
     el('quiz').innerHTML = html;
     if (answered){
       linkifyTextNodes(el('qask'));
-      var why = el('qwhy'); if (why) linkifyTextNodes(why);
     }
   }
   function qzAnswer(i){
@@ -2195,7 +2193,7 @@
     if (t.closest('#qStart')){ qzStart(); return; }
     if (t.closest('#qAgain')){ qz.playing = false; qz.finished = false; qzStart(); return; }
     if (t.closest('#qFilter')){ qz.playing = false; qz.finished = false; renderQuiz(); return; }
-    var chip = t.closest('.qchip');
+    var chip = t.closest('[data-qk]');
     if (chip){
       var k = chip.dataset.qk, v = chip.dataset.v;
       if (k === 'level'){ if (qz.levels[v]) delete qz.levels[v]; else qz.levels[v] = true; }
@@ -2204,7 +2202,7 @@
       else if (k === 'fav'){ qz.fav = !qz.fav; }
       else if (k === 'wb'){ qz.wb = !qz.wb; }
       else if (k === 'wbfav'){ qz.wbfav = !qz.wbfav; }
-      else if (k === 'wbopen'){ openWbFrom('home'); return; }
+      else if (k === 'chapopen'){ qz.chapOpen = !qz.chapOpen; qz._chapAnim = true; renderQuiz(); return; }
       else if (k === 'secopen'){ qz.secOpen = !qz.secOpen; qz._secAnim = true; renderQuiz(); return; }
       renderQuiz(); return;
     }
