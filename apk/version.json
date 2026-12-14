@@ -1,10 +1,8 @@
 {
-  "versionCode": 17,
-  "versionName": "1.8.5",
+  "versionCode": 18,
+  "versionName": "1.8.6",
   "url": "https://feiyu2264.github.io/fish-CNmedicine/apk/zhongyao-latest.apk",
   "notes": [
-    "优化：错题卡片收藏星标移到卡片右下角",
-    "优化：删除错题改为卡片右滑露出删除按钮",
-    "新增：点错题卡片可查看做题时的原题详情"
+    "优化：错题卡片删除改为左滑露出右侧 × 按钮，带阻尼与回弹"
   ]
 }

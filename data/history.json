@@ -2,6 +2,14 @@
  "updatedAt": "2026-12-14",
  "versions": [
   {
+   "versionName": "1.8.6",
+   "versionCode": 18,
+   "date": "2026-12-14",
+   "notes": [
+    "优化：错题卡片删除改为左滑露出右侧 × 按钮，带阻尼与回弹"
+   ]
+  },
+  {
    "versionName": "1.8.5",
    "versionCode": 17,
    "date": "2026-12-14",

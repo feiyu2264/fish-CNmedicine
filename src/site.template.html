@@ -561,11 +561,15 @@
   .wa{font-size:12.5px; color:var(--ink-2); margin-top:3px}
   .wa em{font-style:normal; color:var(--green); font-weight:600}
   .wrow{padding:0; background:transparent; border:0; border-radius:13px; position:relative; overflow:hidden}
-  .wbody{position:relative; background:#fff; border:1px solid var(--line); border-radius:13px; padding:11px 12px 16px;
-    transition:transform .18s cubic-bezier(.22,1,.36,1); touch-action:pan-y; cursor:pointer}
-  .wrow.open .wbody{transform:translateX(74px)}
-  .wdelrow{position:absolute; left:0; top:0; bottom:0; width:74px; border:0; border-radius:13px 0 0 13px;
-    background:#C0392B; color:#fff; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer}
+  .wbody{position:relative; z-index:1; background:#fff; border:1px solid var(--line); border-radius:13px; padding:11px 12px 16px;
+    transition:transform .3s cubic-bezier(.22,1.12,.36,1); touch-action:pan-y; cursor:pointer; will-change:transform}
+  .wrow.open .wbody{transform:translateX(-76px)}
+  .wdelrow{position:absolute; right:0; top:0; bottom:0; width:76px; border:0; padding:0;
+    display:flex; align-items:center; justify-content:center;
+    background:#FBEDE9; color:#A8493A; cursor:pointer;
+    border-radius:0 13px 13px 0; transition:background .15s ease}
+  .wdelrow svg{width:19px; height:19px; display:block}
+  .wdelrow:active{background:#F6DDD7}
   .wfav{position:absolute; right:9px; bottom:8px; margin:0; width:32px; height:32px; border-radius:50%;
     display:flex; align-items:center; justify-content:center; font-size:16px; line-height:1;
     border:1px solid var(--line); background:#fff; color:#B9AE98; cursor:pointer}
@@ -745,7 +749,7 @@
   function lkind(k){ return LK.indexOf(k) >= 0 ? k : '其他'; }
   function lgroup(k){ var v = lkind(k); return (v === '专药' || v === '主药') ? '其他' : v; }
   var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all', lk:'all' };
-  var APP_VER = '1.8.5', APP_CODE = 17;
+  var APP_VER = '1.8.6', APP_CODE = 18;
   var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
   var APK_URL = DL_BASE + 'zhongyao-latest.apk';  // 固定文件名，更新时覆盖同名文件即可
   var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
@@ -2037,7 +2041,7 @@
         var dirTxt = r.d === 'fwd' ? '看药选内容' : '看内容选药';
         var desc = recDesc(r);
         html += '<div class="wrow" data-wk="' + esc(key) + '" style="animation-delay:' + Math.min(i, 10) * 22 + 'ms">' +
-          '<button class="wdelrow" data-wd="' + esc(key) + '" aria-label="删除错题">删除</button>' +
+          '<button class="wdelrow" data-wd="' + esc(key) + '" aria-label="删除错题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
           '<div class="wbody" data-wopen="' + esc(key) + '">' +
           '<div class="wtop"><button class="hlink" data-i="' + h.no + '" aria-label="打开' + esc(h.name) + '详情"><span>' + esc(h.name) + '</span><i>↗</i></button>' +
           '<span class="badge ' + h.level + '">' + h.level + '</span>' +
@@ -2124,45 +2128,75 @@
     var wf = t.closest('[data-wf]');
     if (wf){ var wk = wf.dataset.wf, on = wbFav(wk); wf.classList.toggle('on', on); wf.textContent = on ? '★ 已收藏错题' : '☆ 收藏错题'; if (on) toast('已收藏这道错题'); return; }
   });
-  // 错题卡片：右滑露出删除按钮
+  // 错题卡片：左滑露出右侧删除按钮（带阻尼和回弹）
   (function(){
-    var wg = { row: null, x0: 0, y0: 0, cur: 0, cur2: 0, drag: false };
+    var wg = { row: null, x0: 0, y0: 0, cur: 0, off: 0, dx: 0, drag: false, t0: 0 };
     function bodyOf(r){ return r && r.querySelector('.wbody'); }
+    function setT(row, v){
+      var b = bodyOf(row); if (!b) return;
+      b.style.transition = 'none';
+      b.style.transform = 'translateX(' + v.toFixed(2) + 'px)';
+    }
+    function clearT(row){
+      var b = bodyOf(row); if (!b) return;
+      b.style.transition = ''; b.style.transform = '';
+      if (row._wt){ clearTimeout(row._wt); row._wt = 0; }
+    }
+    function settle(row, open){
+      var b = bodyOf(row); if (!b) return;
+      row.classList.toggle('open', open);
+      b.style.transition = '';
+      b.style.transform = 'translateX(' + (open ? -76 : 0) + 'px)';
+      if (row._wt) clearTimeout(row._wt);
+      row._wt = setTimeout(function(){ clearT(row); }, 360);
+    }
     function closeOthers(except){
       [].slice.call(el('quiz').querySelectorAll('.wrow.open')).forEach(function(r){
-        if (r !== except){ r.classList.remove('open'); var b = bodyOf(r); if (b) b.style.transform = ''; }
+        if (r !== except){ r.classList.remove('open'); clearT(r); }
       });
     }
     el('quiz').addEventListener('pointerdown', function(e){
       if (e.button != null && e.button !== 0) return;
       var body = e.target.closest && e.target.closest('.wbody');
-      if (!body || (e.target.closest('button, a'))){ wg.row = null; return; }
+      if (!body || e.target.closest('button, a')){ wg.row = null; return; }
       wg.row = body.parentNode; wg.x0 = e.clientX; wg.y0 = e.clientY;
-      wg.cur = wg.row.classList.contains('open') ? 74 : 0; wg.cur2 = wg.cur; wg.drag = false;
+      wg.cur = wg.row.classList.contains('open') ? -76 : 0;
+      wg.off = wg.cur; wg.dx = 0; wg.drag = false; wg.t0 = Date.now();
+      closeOthers(wg.row);
     });
     el('quiz').addEventListener('pointermove', function(e){
       if (!wg.row) return;
       var dx = e.clientX - wg.x0, dy = e.clientY - wg.y0;
       if (!wg.drag){
-        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return;
         wg.drag = true;
-        closeOthers(wg.row);
-        var b0 = bodyOf(wg.row); try { b0.setPointerCapture(e.pointerId); } catch(_){}
+        var b0 = bodyOf(wg.row);
+        if (b0){ b0.style.transition = 'none'; try { b0.setPointerCapture(e.pointerId); } catch(_){} }
       }
-      var nv = Math.max(0, Math.min(74, wg.cur + dx));
-      wg.cur2 = nv;
-      var b = bodyOf(wg.row); if (b){ b.style.transition = 'none'; b.style.transform = 'translateX(' + nv + 'px)'; }
+      wg.dx = dx;
+      var raw = wg.cur + dx;
+      wg.off = raw;
+      var v;
+      if (raw > 0) v = raw * 0.22;                       // 向右拖过头：软阻尼
+      else if (raw < -76) v = -76 + (raw + 76) * 0.22;   // 向左拖过头：软阻尼
+      else v = raw;
+      setT(wg.row, v);
+      if (e.cancelable) e.preventDefault();
     });
     function end(e){
       if (!wg.row) return;
-      var row = wg.row, b = bodyOf(row);
+      var row = wg.row;
       if (wg.drag){
-        row.classList.toggle('open', wg.cur2 >= 37);
-        if (b){ b.style.transition = ''; b.style.transform = ''; }
+        var dt = Math.max(1, Date.now() - wg.t0);
+        var vx = wg.dx / dt;   // px/ms，负值=向左
+        var open;
+        if (wg.cur === 0) open = (wg.off <= -38) || (wg.off <= -12 && vx < -0.3);
+        else open = !((wg.off >= -38) || (wg.off >= -64 && vx > 0.3));
+        settle(row, open);
         row._swiped = Date.now();
         if (e && e.cancelable) e.preventDefault();
       }
-      wg.row = null; wg.drag = false; wg.cur2 = 0;
+      wg.row = null; wg.drag = false; wg.off = 0;
     }
     el('quiz').addEventListener('pointerup', end);
     el('quiz').addEventListener('pointercancel', end);

@@ -26,8 +26,8 @@ import java.net.URL;
  */
 public class AppBridge {
 
-    static final int VERSION_CODE = 17;
-    static final String VERSION_NAME = "1.8.5";
+    static final int VERSION_CODE = 18;
+    static final String VERSION_NAME = "1.8.6";
     static final String VERSION_URL =
             "https://feiyu2264.github.io/fish-CNmedicine/apk/version.json";
 
