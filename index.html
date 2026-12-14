@@ -514,6 +514,39 @@
   .qwrong .it span{color:var(--ink-2)}
   .qwrong .it em{font-style:normal; color:var(--green); font-weight:600}
 
+
+  /* 1.8.2 错题本 / 上一题 / 题目内药名链接 */
+  .qhint{font-size:11.5px; color:var(--ink-3); margin-top:6px; line-height:1.5}
+  .qopts.done .qopt{cursor:default}
+  .qopt .ql{color:var(--green); border-bottom:1.5px dotted rgba(46,85,73,.55); cursor:pointer; text-decoration:none}
+  .qwf{margin-top:10px; height:34px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink-2); font-family:inherit; font-size:12.5px; cursor:pointer; display:inline-block}
+  .qwf.on{color:#B98420; border-color:#E6CDA0; background:#FFF8EA}
+  .qwrong .qwf{margin:8px 0 0}
+  .qnav{display:flex; gap:10px; margin-top:12px}
+  .qnavbtn{flex:1; height:40px; border:1px solid var(--line); border-radius:11px; background:transparent; color:var(--ink-2); font-family:inherit; font-size:13px; cursor:pointer}
+  .qnavbtn[disabled]{opacity:.4}
+  .wbbar{display:flex; align-items:center; gap:8px; margin-bottom:10px}
+  .wbbtn{height:30px; padding:0 10px; border:1px solid var(--line); background:#fff; border-radius:9px; font-family:inherit; font-size:12.5px; color:var(--ink-2); cursor:pointer}
+  .wbbtn.danger{color:var(--red); border-color:#E7C7BF}
+  .wbcnt{flex:1; text-align:center; font-size:12px; color:var(--ink-3)}
+  .wbtabs{display:flex; gap:8px; margin-bottom:10px}
+  .wbtab{flex:1; height:32px; border:0; border-radius:10px; background:#EFE9DD; color:var(--ink-2); font-family:inherit; font-size:13px; cursor:pointer}
+  .wbtab.on{background:var(--green); color:#fff; font-weight:600}
+  .wblist{display:flex; flex-direction:column; gap:9px}
+  .wrow{background:#fff; border:1px solid var(--line); border-radius:13px; padding:11px 12px; animation:rise .28s cubic-bezier(.22,1,.36,1) both}
+  .wtop{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+  .wdir{font-size:11.5px; color:var(--ink-3)}
+  .wfav{margin-left:auto; border:1px solid var(--line); background:#fff; width:30px; height:30px; border-radius:9px; font-size:15px; color:#B9AE98; cursor:pointer; line-height:1}
+  .wfav.on{color:#B98420; border-color:#E6CDA0; background:#FFF8EA}
+  .wdel{border:0; background:none; width:26px; height:30px; font-size:18px; color:var(--ink-3); cursor:pointer}
+  .wq{font-size:12.5px; color:var(--ink-2); margin-top:6px; line-height:1.55; word-break:break-word}
+  .wa{font-size:12.5px; color:var(--ink-2); margin-top:3px}
+  .wa em{font-style:normal; color:var(--green); font-weight:600}
+  @media (hover:hover){
+    .qwf:hover{background:var(--green-soft)}
+    .wbtab:hover{filter:brightness(.97)}
+  }
+
   /* 视图切换与页签动效 */
   @keyframes vin{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
   .vin{animation:vin .28s cubic-bezier(.22,.8,.3,1) both}
@@ -535,6 +568,7 @@
   @media (prefers-reduced-motion:reduce){
     .vin,.qcard,.qwhy,.fav.pop,.qopt.shake,.frow{animation:none}
     .tab-ind,.fbatch,.qbar i{transition:none}
+    .wrow{animation:none}
   }
 </style>
 </head>
@@ -669,7 +703,7 @@
   function lkind(k){ return LK.indexOf(k) >= 0 ? k : '其他'; }
   function lgroup(k){ var v = lkind(k); return (v === '专药' || v === '主药') ? '其他' : v; }
   var state = { level:'全部', chapter:'全部', q:'', view:'list', dk:'all', lk:'all' };
-  var APP_VER = '1.8.1', APP_CODE = 13;
+  var APP_VER = '1.8.2', APP_CODE = 14;
   var DL_BASE = 'https://feiyu2264.github.io/fish-CNmedicine/apk/';
   var APK_URL = DL_BASE + 'zhongyao-latest.apk';  // 固定文件名，更新时覆盖同名文件即可
   var IS_APP = (function(){ try { return !!(window.AppNative && window.AppNative.setOpen); } catch(e){ return false; } })();
@@ -919,7 +953,7 @@
     via = via || 'push';
     if (stack && stack.length) dstack = stack.slice();
     // 从配伍链接点进来的药是「单独查看」：不参与当前列表的连续滑动
-    var navOff = (via === 'stack') || (dstack.length > 1 && via === 'none');
+    var navOff = (via === 'stack') || (via === 'solo') || (dstack.length > 1 && via === 'none');
     el('detail').classList.toggle('navoff', navOff);
     if (navOff){
       navSeq = [no]; navPos = 0;
@@ -983,6 +1017,10 @@
       // 左右滑换药：同一个详情位置，替换历史
       dstack = [no];
       if (location.hash !== hash) history.replaceState({ herb: no, own: false, stack: dstack.slice() }, '', hash);
+    } else if (via === 'solo'){
+      // 背诵题里点药名 / 错题本：单独查看，不带左右滑
+      dstack = [no];
+      if (location.hash !== hash) history.pushState({ herb: no, own: true, solo: true, stack: dstack.slice() }, '', hash);
     } else if (via === 'stack'){
       // 从当前详情里点配伍：压一层，返回能回到上一味
       dstack = dstack.length ? dstack.slice() : [no];
@@ -1062,12 +1100,13 @@
     });
 
     /* ---------- 每天首次启动自动检查 + 更新弹窗 ---------- */
-    var UPD_DAY_KEY = 'zy.update.checkedDay';   // 记录「哪天查过」
+    var UPD_DAY_KEY = 'zy.update.checkedDay2';   // 记录「哪天 + 哪个版本查过」，更新版本后自动重查
     var UPD_SKIP_KEY = 'zy.update.skipVer';     // 用户点过「暂不更新」的 versionCode
     function todayKey(){
       var d = new Date();
       return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
     }
+    function dayTag(){ return todayKey() + '|' + APP_CODE; }
     function lsGet(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
     function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
 
@@ -1105,27 +1144,35 @@
       catch (e){ box.textContent = '下载失败：' + e.message; }
     });
 
+    var autoRetry = 0;
     function autoCheck(){
       if (!IS_APP) return;                                  // 网页版永远是最新
-      var today = todayKey();
-      if (lsGet(UPD_DAY_KEY) === today) return;             // 今天已经查过
+      if (lsGet(UPD_DAY_KEY) === dayTag()) return;          // 今天（当前版本）已经查过
       autoPending = true;
       try { window.AppNative.checkUpdate(); }
       catch (e){ autoPending = false; }
     }
     window.__updAutoCheck = autoCheck;                      // 调试用
 
-    // 页面就绪后自动查一次（同一天只查一次）
+    // 页面就绪后自动查一次（每天、每个版本只查一次；切回前台时顺带补查）
     if (IS_APP) setTimeout(autoCheck, 600);
+    document.addEventListener('visibilitychange', function(){
+      if (document.visibilityState === 'visible') autoCheck();
+    });
 
     window.__onUpdateInfo = function(info){
       btn.disabled = false;
       var fromAuto = autoPending; autoPending = false;
       if (!info || info.error){
         if (!fromAuto) box.textContent = '检查失败' + (info && info.error ? '：' + info.error : '') + '，稍后再试';
-        return;                                            // 失败不记日期，下次进入会重试
+        else if (autoRetry < 2){                           // 自动检查失败：过会儿再试两次，仍不记日期
+          autoRetry++;
+          setTimeout(autoCheck, 4000 * autoRetry);
+        }
+        return;
       }
-      lsSet(UPD_DAY_KEY, todayKey());                       // 成功才记「今天查过了」
+      autoRetry = 0;
+      lsSet(UPD_DAY_KEY, dayTag());                         // 成功才记「今天+这个版本查过了」
       if (info.versionCode > APP_CODE){
         if (fromAuto && lsGet(UPD_SKIP_KEY) === String(info.versionCode)) return;
         box.className = 'upd new';
@@ -1146,7 +1193,7 @@
     var st = history.state;
     if (st && st.herb != null && HERBS[st.herb]){
       dstack = (st.stack || [st.herb]).slice();
-      openDetail(st.herb, 'none');
+      openDetail(st.herb, st.solo ? 'solo' : 'none');
       return;
     }
     var m = /^#(\d+)$/.exec(location.hash || '');
@@ -1541,8 +1588,15 @@
   }
   // 选错时每个选项下的短备注
   function qNote(opt, q){
-    if (opt.ok) return '✓ 正确答案';
     var y = HERBS[opt.owner] || {};
+    if (opt.ok){
+      var h0 = HERBS[q.herb] || {};
+      if (q.dir === 'fwd'){
+        if (q.field === 'pairs') return '✓ 正确答案' + (q.pairTitle ? ' · 治「' + qClip(q.pairTitle, 10) + '」的配伍' : '');
+        return '✓ 正确答案 · 「' + h0.name + '」的' + q.label;
+      }
+      return '✓ 正确答案 · 出自「' + h0.name + '」';
+    }
     if (q.dir === 'fwd'){
       if (q.field === 'pairs'){
         if (opt.owner === q.herb){
@@ -1557,9 +1611,9 @@
     if (!v) return '「' + y.name + '」没有' + q.label + '记载';
     return '「' + y.name + '」的' + q.label + '：' + qClip(v.raw, 16);
   }
-  function qMakeFwd(h, f){
+  function qMakeFwd(h, f, rec){
     var no = h.no;
-    if (f.pairs) return qMakePairs(h, 'fwd');
+    if (f.pairs) return qMakePairs(h, 'fwd', rec && rec.p);
     var val = qVal[f.k][no]; if (!val) return null;
     var pool = qshuffle(HERBS), out = [], picked = [], used = {};
     used[val.norm] = true;
@@ -1589,9 +1643,9 @@
       why: '<b>' + esc(h.name) + '</b> · ' + f.label + '：' + esc(val.raw)
     };
   }
-  function qMakeRev(h, f){
+  function qMakeRev(h, f, rec){
     var no = h.no;
-    if (f.pairs) return qMakePairs(h, 'rev');
+    if (f.pairs) return qMakePairs(h, 'rev', rec && rec.p);
     var val = qVal[f.k][no]; if (!val) return null;
     if (qValIndex[f.k][val.norm] !== 1) return null;     // 内容必须全网唯一，避免「看内容选药」有歧义
     var pool = qshuffle(HERBS), out = [];
@@ -1639,13 +1693,13 @@
     if (sameSub.length > 1) return false;
     return same.every(function(x){ return x === c || (x.sub && x.sub !== c.sub); });
   }
-  function qMakePairs(h, dir){
+  function qMakePairs(h, dir, pickRaw){
     var chunks = qVal.pairs[h.no] || [];
     if (!chunks.length) return null;
     if (dir === 'fwd'){
       var usable = chunks.filter(function(c){ return qPairUsable(chunks, c); });
       if (!usable.length) return null;
-      var c = usable[Math.floor(Math.random() * usable.length)];
+      var c = (pickRaw && usable.filter(function(x){ return x.raw === pickRaw; })[0]) || usable[Math.floor(Math.random() * usable.length)];
       var bad = {}; chunks.forEach(function(x){ bad[x.norm + '|' + x.title] = true; });
       var drugs = c.drugs.slice(); drugs.push(h.name);
       var pool = [];
@@ -1675,6 +1729,7 @@
       var wctx = (c.title ? '治「' + c.title + '」' : '') + (c.sub ? '（' + c.sub + '）' : '');
       return {
         herb: h.no, field: 'pairs', label: '配伍', dir: 'fwd',
+        pairRaw: c.raw, pairTitle: c.title, pairSub: c.sub,
         prompt: '<span class="qtag">配伍</span><b>' + esc(h.name) + '</b> ' + (qctx || '应用') + '的配伍是？',
         options: fin.options, correct: fin.correct,
         why: '<b>' + esc(h.name) + '</b>' + (wctx ? ' · ' + wctx : '') + ' · 配伍：' + esc(c.raw)
@@ -1683,7 +1738,7 @@
     var idx = qPairIndex();
     var uniq = chunks.filter(function(p){ return (idx[p.norm] || []).length === 1; });
     if (!uniq.length) return null;
-    var ch = uniq[Math.floor(Math.random() * uniq.length)];
+    var ch = (pickRaw && uniq.filter(function(x){ return x.raw === pickRaw; })[0]) || uniq[Math.floor(Math.random() * uniq.length)];
     var out2 = [];
     qshuffle(HERBS).forEach(function(x){
       if (out2.length >= 3 || x.no === h.no) return;
@@ -1696,6 +1751,7 @@
     var fin2 = qFinish(qOpt(h.name, h.no), out2);
     return {
       herb: h.no, field: 'pairs', label: '配伍', dir: 'rev',
+      pairRaw: ch.raw, pairTitle: ch.title, pairSub: ch.sub,
       prompt: '<span class="qtag">配伍</span><span class="qdir">看内容选药</span>' +
               '<div class="qrev-t">『' + esc(ch.raw) + '』</div>' +
               '<div class="qsub">' + (ch.title ? '治「' + esc(ch.title) + '」' : '') +
@@ -1704,13 +1760,72 @@
       why: '<b>' + esc(h.name) + '</b>' + (ch.title ? ' · 治「' + esc(ch.title) + '」' : '') + ' · 配伍：' + esc(ch.raw)
     };
   }
-  var qz = { levels:{}, chaps:{}, fav:false, dir:'mix', count:10, playing:false, finished:false,
+  // ===== 错题本存储 =====
+  var WB_KEY = 'zy.wrongbook', WBF_KEY = 'zy.wrongfav';
+  function loadArr(k){ try { var a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function saveArr(k, a){ try { localStorage.setItem(k, JSON.stringify(a)); } catch(e){} }
+  var wb = loadArr(WB_KEY).filter(function(r){ return r && HERBS[r.n] && r.f; });
+  var wbf = loadArr(WBF_KEY).filter(function(k){ return typeof k === 'string'; });
+  function wbKey(r){ return r.n + '|' + r.f + '|' + r.d + '|' + (r.p || ''); }
+  function wbFind(key){ for (var i = 0; i < wb.length; i++) if (wbKey(wb[i]) === key) return i; return -1; }
+  function wbAdd(q){
+    var rec = { n: q.herb, f: q.field, d: q.dir, p: q.pairRaw || '', t: q.pairTitle || '', s: q.pairSub || '', ts: Date.now() };
+    var key = wbKey(rec), i = wbFind(key);
+    if (i >= 0) wb[i].ts = Date.now(); else wb.push(rec);
+    saveArr(WB_KEY, wb);
+    return key;
+  }
+  function wbDel(key){
+    var i = wbFind(key); if (i >= 0){ wb.splice(i, 1); saveArr(WB_KEY, wb); }
+    if (wbf.indexOf(key) >= 0){ wbf = wbf.filter(function(k){ return k !== key; }); saveArr(WBF_KEY, wbf); }
+  }
+  function wbFav(key, on){
+    var i = wbf.indexOf(key);
+    if (on === undefined) on = i < 0;
+    if (on && i < 0) wbf.push(key);
+    if (!on && i >= 0) wbf.splice(i, 1);
+    saveArr(WBF_KEY, wbf);
+    return on;
+  }
+  function wbIsFav(key){ return wbf.indexOf(key) >= 0; }
+  var QZBY = {}; QZFIELDS.forEach(function(f){ QZBY[f.k] = f; });
+  function recDesc(r){
+    var h = HERBS[r.n], f = QZBY[r.f];
+    if (!h || !f) return '';
+    if (r.f === 'pairs') return (r.t ? '治「' + r.t + '」' + (r.s ? '（' + r.s + '）' : '') + ' · ' : '') + r.p;
+    return f.get(h);
+  }
+
+  // 次分类（节）
+  var SECTIONS = (function(){
+    var m = {}, out = [];
+    HERBS.forEach(function(h){
+      if (!h.section) return;
+      if (!m[h.section]){ m[h.section] = { name: h.section, chapter: h.chapter || '', n: 0 }; out.push(m[h.section]); }
+      m[h.section].n++;
+    });
+    return out;
+  })();
+
+  var qz = { levels:{}, chaps:{}, sections:{}, fav:false, wb:false, wbfav:false,
+             dir:'mix', count:10, playing:false, finished:false, wbOpen:false, wbTab:'all',
              questions:[], idx:0, chosen:-1, right:0, wrong:[], total:0 };
-  function qzPool(){
-    var any = Object.keys(qz.levels).length || Object.keys(qz.chaps).length || qz.fav;
-    if (!any) return HERBS.slice();
-    return HERBS.filter(function(h){
-      return qz.levels[h.level] || qz.chaps[h.chapter] || (qz.fav && isFav(h.no));
+
+  function qzAnyFilter(){
+    return Object.keys(qz.levels).length || Object.keys(qz.chaps).length ||
+           Object.keys(qz.sections).length || qz.fav;
+  }
+  function qzHerbHit(h){
+    if (!qzAnyFilter()) return true;
+    return !!(qz.levels[h.level] || qz.chaps[h.chapter] || qz.sections[h.section] || (qz.fav && isFav(h.no)));
+  }
+  function qzPool(){ return HERBS.filter(qzHerbHit); }
+  function qzWrongPool(){
+    var favOnly = qz.wbfav && !qz.wb;
+    return wb.filter(function(r){
+      if (favOnly && !wbIsFav(wbKey(r))) return false;
+      var h = HERBS[r.n]; if (!h) return false;
+      return qzHerbHit(h);
     });
   }
   function qzBuildQuestions(pool, count){
@@ -1744,13 +1859,40 @@
     }
     return list;
   }
+  function qMakeFromRec(rec){
+    var h = HERBS[rec.n], f = QZBY[rec.f];
+    if (!h || !f) return null;
+    qBuild();
+    return rec.d === 'fwd' ? qMakeFwd(h, f, rec) : qMakeRev(h, f, rec);
+  }
+  function qzBuildFromWrong(pool, count){
+    qBuild();
+    var recs = qshuffle(pool), list = [], seen = {};
+    recs.forEach(function(r){
+      if (list.length >= count) return;
+      if (qz.dir !== 'mix' && qz.dir !== r.d) return;
+      var k = wbKey(r); if (seen[k]) return;
+      var q = qMakeFromRec(r);
+      if (q){ seen[k] = true; list.push(q); }
+    });
+    return list;
+  }
   function qzStart(){
-    var pool = qzPool();
-    if (!pool.length){ toast('这个范围里没有药物，换个筛选试试'); return; }
-    var qs = qzBuildQuestions(pool, qz.count || 10);
-    if (!qs.length){ toast('这个范围里题目不够，放宽筛选或改题型试试'); return; }
-    qz.questions = qs; qz.idx = 0; qz.chosen = -1; qz.right = 0; qz.wrong = [];
-    qz.total = qs.length; qz.playing = true; qz.finished = false;
+    var wbMode = qz.wb || qz.wbfav, qs = [];
+    if (wbMode){
+      var recs = qzWrongPool();
+      if (!recs.length){ toast(qz.wbfav && !qz.wb ? '收藏错题里没有符合的题，换个筛选试试' : '错题本里没有符合的题，换个筛选试试'); return; }
+      qs = qzBuildFromWrong(recs, qz.count || 10);
+      if (!qs.length){ toast('这个范围里没有符合条件的错题，放宽筛选或改题型试试'); return; }
+    } else {
+      var pool = qzPool();
+      if (!pool.length){ toast('这个范围里没有药物，换个筛选试试'); return; }
+      qs = qzBuildQuestions(pool, qz.count || 10);
+      if (!qs.length){ toast('这个范围里题目不够，放宽筛选或改题型试试'); return; }
+    }
+    qs.forEach(function(q){ q.chosen = -1; });
+    qz.questions = qs; qz.idx = 0; qz.right = 0; qz.wrong = [];
+    qz.total = qs.length; qz.playing = true; qz.finished = false; qz.wbOpen = false;
     renderQuiz();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1758,21 +1900,31 @@
     var box = el('quiz');
     if (qz.playing){ renderQuizPlay(); return; }
     if (qz.finished){ renderQuizDone(); return; }
+    if (qz.wbOpen){ renderWrongBook(); return; }
     el('cnt').textContent = '背诵';
-    var pool = qzPool();
+    var wbMode = qz.wb || qz.wbfav;
+    var scopeCount = wbMode ? qzWrongPool().length : qzPool().length;
     var html = '<div class="qgroup"><h4>等级（可多选）</h4><div class="qchips">';
     LEVELS.forEach(function(lv){
       html += '<button class="qchip' + (qz.levels[lv] ? ' on' : '') + '" data-qk="level" data-v="' + lv + '">' + lv + '<em>' + counts[lv] + '</em></button>';
     });
     html += '</div></div>';
-    html += '<div class="qgroup"><h4>章节（可多选）</h4><div class="qchips">';
+    html += '<div class="qgroup"><h4>总分类（可多选）</h4><div class="qchips">';
     CHAPTERS.forEach(function(c){
       html += '<button class="qchip' + (qz.chaps[c.name] ? ' on' : '') + '" data-qk="chap" data-v="' + esc(c.name) + '">' + esc(c.name) + '<em>' + c.n + '</em></button>';
     });
     html += '</div></div>';
-    html += '<div class="qgroup"><h4>收藏夹</h4><div class="qchips">' +
+    html += '<div class="qgroup"><h4>次分类（可多选）</h4><div class="qchips">';
+    SECTIONS.forEach(function(sec){
+      html += '<button class="qchip' + (qz.sections[sec.name] ? ' on' : '') + '" data-qk="sec" data-v="' + esc(sec.name) + '">' + esc(sec.name) + '<em>' + sec.n + '</em></button>';
+    });
+    html += '</div></div>';
+    html += '<div class="qgroup"><h4>题库来源</h4><div class="qchips">' +
       '<button class="qchip' + (qz.fav ? ' on' : '') + '" data-qk="fav">我的收藏<em>' + favs.length + '</em></button>' +
-      '</div></div>';
+      '<button class="qchip' + (qz.wb ? ' on' : '') + '" data-qk="wb">错题本<em>' + wb.length + '</em></button>' +
+      '<button class="qchip' + (qz.wbfav ? ' on' : '') + '" data-qk="wbfav">收藏错题<em>' + wbf.length + '</em></button>' +
+      '<button class="qchip qwopen" data-qk="wbopen">查看错题本</button>' +
+      '</div><div class="qhint">' + (wbMode ? '当前从错题本里抽题，等级 / 分类用来缩小错题范围' : '「我的收藏」可与等级 / 分类并选；错题本、收藏错题是单独抽题的来源') + '</div></div>';
     html += '<div class="qgroup"><h4>题型</h4><div class="qseg">' +
       '<button data-dir="mix"' + (qz.dir === 'mix' ? ' class="on"' : '') + '>混合</button>' +
       '<button data-dir="fwd"' + (qz.dir === 'fwd' ? ' class="on"' : '') + '>看药选内容</button>' +
@@ -1781,63 +1933,157 @@
     html += '<div class="qgroup"><h4>题量</h4><div class="qseg">' +
       [10, 20, 30, 50].map(function(n){ return '<button data-count="' + n + '"' + (qz.count === n ? ' class="on"' : '') + '>' + n + ' 题</button>'; }).join('') +
       '</div></div>';
-    html += '<div class="qpool">当前范围：<b>' + pool.length + '</b> 味药 · 选多个分类时取并集，不选＝全部</div>';
-    html += '<button class="qstart" id="qStart"' + (pool.length ? '' : ' disabled') + '>开始背诵</button>';
-    html += '<div class="qpool" style="margin-top:14px">题目从性味、归经、定位（有才出）、功效、应用、配伍、使用注意里出，四个选项互不包含、互不重叠；「看内容选药」只选全网唯一的描述，所以性味、归经这类重合多的内容基本只会以「看药选内容」出现。</div>';
+    html += '<div class="qpool">' + (wbMode
+      ? '当前范围：<b>' + scopeCount + '</b> 道错题 · 等级 / 分类用于缩小错题范围'
+      : '当前范围：<b>' + scopeCount + '</b> 味药 · 选多个分类时取并集，不选＝全部') + '</div>';
+    html += '<button class="qstart" id="qStart"' + (scopeCount ? '' : ' disabled') + '>开始背诵</button>';
     box.innerHTML = html;
   }
+  function renderWrongBook(){
+    el('cnt').textContent = '错题本';
+    var list = wb.slice().sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+    if (qz.wbTab === 'fav') list = list.filter(function(r){ return wbIsFav(wbKey(r)); });
+    var html = '<div class="wbbar">' +
+      '<button class="wbbtn" id="qWbBack">‹ 返回</button>' +
+      '<span class="wbcnt">共 ' + list.length + ' 道 · 收藏 ' + wbf.length + '</span>' +
+      (wb.length ? '<button class="wbbtn danger" id="qWbClear">清空</button>' : '') +
+      '</div><div class="wbtabs">' +
+      '<button class="wbtab' + (qz.wbTab !== 'fav' ? ' on' : '') + '" data-wbtab="all">全部错题' + wb.length + '</button>' +
+      '<button class="wbtab' + (qz.wbTab === 'fav' ? ' on' : '') + '" data-wbtab="fav">收藏错题' + wbf.length + '</button>' +
+      '</div>';
+    if (!list.length){
+      html += '<div class="empty" style="padding:60px 0 30px"><b>' + (qz.wbTab === 'fav' ? '★' : '✓') + '</b>' +
+        (qz.wbTab === 'fav' ? '还没有收藏错题' : '错题本还是空的') +
+        '<br><span style="font-size:12.5px">做题答错的题会自动记在这里</span></div>';
+    } else {
+      html += '<div class="wblist">';
+      list.forEach(function(r, i){
+        var key = wbKey(r), h = HERBS[r.n], f = QZBY[r.f];
+        var favOn = wbIsFav(key);
+        var dirTxt = r.d === 'fwd' ? '看药选内容' : '看内容选药';
+        var desc = recDesc(r);
+        html += '<div class="wrow" data-wk="' + esc(key) + '" style="animation-delay:' + Math.min(i, 10) * 22 + 'ms">' +
+          '<div class="wtop"><button class="hlink" data-i="' + h.no + '" aria-label="打开' + esc(h.name) + '详情"><span>' + esc(h.name) + '</span><i>↗</i></button>' +
+          '<span class="badge ' + h.level + '">' + h.level + '</span>' +
+          '<span class="wdir">' + esc((f ? f.label : '') + ' · ' + dirTxt) + '</span>' +
+          '<button class="wfav' + (favOn ? ' on' : '') + '" data-wf="' + esc(key) + '" aria-label="收藏错题">' + (favOn ? '★' : '☆') + '</button>' +
+          '<button class="wdel" data-wd="' + esc(key) + '" aria-label="移出错题本">×</button></div>' +
+          '<div class="wq">题目：' + (r.d === 'fwd'
+            ? esc(h.name) + ' 的' + esc(f ? f.label : '') + '是？'
+            : (r.f === 'pairs' ? '『' + esc(desc) + '』见于哪味药？' : '『' + esc(desc) + '』是哪味药的' + esc(f ? f.label : '') + '？')) + '</div>' +
+          '<div class="wa">答案：<em>' + esc(r.d === 'fwd' ? desc : h.name) + '</em></div>' +
+          '</div>';
+      });
+      html += '</div>';
+    }
+    el('quiz').innerHTML = html;
+  }
+  // 选择题干 / 选项里的药名，答完题后包成可点链接（单独查看详情）
+  var QHL_NAMES = null;
+  function qhNames(){
+    if (QHL_NAMES) return QHL_NAMES;
+    QHL_NAMES = Object.keys(NAME2I).filter(function(x){ return x.length > 1; }).sort(function(a, b){ return b.length - a.length; });
+    return QHL_NAMES;
+  }
+  function linkifyHerbsHtml(text){
+    var s0 = String(text == null ? '' : text);
+    if (!s0) return '';
+    var names = qhNames(), out = '', buf = '', i = 0;
+    while (i < s0.length){
+      var hit = null;
+      for (var k = 0; k < names.length; k++){
+        var nm = names[k];
+        if (s0.substr(i, nm.length) === nm && NAME2I[nm] !== undefined){ hit = nm; break; }
+      }
+      if (hit){
+        out += esc(buf) + '<a class="hl ql" data-i="' + NAME2I[hit] + '">' + esc(hit) + '</a>';
+        buf = ''; i += hit.length;
+      } else { buf += s0.charAt(i); i++; }
+    }
+    return out + esc(buf);
+  }
+  function linkifyTextNodes(root){
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function(node){
+      var txt = node.nodeValue;
+      if (!txt || !txt.trim()) return;
+      var html = linkifyHerbsHtml(txt);
+      if (html === esc(txt)) return;
+      var span = document.createElement('span');
+      span.innerHTML = html;
+      node.parentNode.replaceChild(span, node);
+    });
+  }
+  function recKeyOf(q){ return wbKey({ n: q.herb, f: q.field, d: q.dir, p: q.pairRaw || '' }); }
   function renderQuizPlay(){
     var q = qz.questions[qz.idx];
     if (!q){ qz.playing = false; renderQuiz(); return; }
     var total = qz.questions.length;
+    if (q.chosen === undefined) q.chosen = -1;
+    var answered = q.chosen >= 0;
+    qz.right = 0; qz.questions.forEach(function(x){ if (x.chosen >= 0 && x.options[x.chosen].ok) qz.right++; });
     el('cnt').textContent = '背诵 · 第 ' + (qz.idx + 1) + '/' + total + ' 题';
-    var pct = Math.round((qz.idx + (qz.chosen >= 0 ? 1 : 0)) / total * 100);
+    var pct = Math.round((qz.idx + (answered ? 1 : 0)) / total * 100);
     var html = '<div class="qhead"><span>背诵 · 第 ' + (qz.idx + 1) + ' / ' + total + ' 题</span><span>答对 ' + qz.right + '</span></div>' +
       '<div class="qbar"><i id="qbarIn" style="width:' + pct + '%"></i></div>' +
-      '<div class="qcard" id="qcard"><div class="qask">' + q.prompt + '</div><div class="qopts" id="qopts">';
+      '<div class="qcard' + (answered ? ' answered' : '') + '" id="qcard"><div class="qask" id="qask">' + q.prompt + '</div><div class="qopts' + (answered ? ' done' : '') + '" id="qopts">';
     var keys = ['A','B','C','D'];
     q.options.forEach(function(o, i){
-      html += '<button class="qopt" data-i="' + i + '"><span class="k">' + keys[i] + '</span><span class="qt"><span class="qtx">' + esc(o.d) + '</span><span class="qnote"></span></span></button>';
+      var cls = 'qopt';
+      if (answered){
+        if (o.ok) cls += ' ok';
+        if (i === q.chosen && !o.ok) cls += ' bad shake';
+      }
+      var tx = answered ? linkifyHerbsHtml(o.d) : esc(o.d);
+      var note = answered ? esc(qNote(o, q)) : '';
+      html += '<button class="' + cls + '" data-i="' + i + '"><span class="k">' + keys[i] + '</span><span class="qt"><span class="qtx">' + tx + '</span><span class="qnote">' + note + '</span></span></button>';
     });
-    html += '</div><div id="qafter"></div></div>' +
-      '<button class="qstart" id="qQuit" style="background:transparent;color:var(--ink-2);border:1px solid var(--line);box-shadow:none;height:42px;font-size:13.5px">退出本轮</button>';
+    html += '</div>';
+    if (answered){
+      var corr = q.options[q.chosen].ok;
+      html += '<div id="qafter"><div class="qwhy" id="qwhy">' + (corr ? '答对了 ✓ ' : '') + q.why + '</div>';
+      if (!corr){
+        var wk = recKeyOf(q), fv = wbIsFav(wk);
+        html += '<button class="qwf' + (fv ? ' on' : '') + '" data-wf="' + esc(wk) + '">' + (fv ? '★ 已收藏错题' : '☆ 收藏错题') + '</button>';
+      }
+      html += '<button class="qnext" id="qNext">' + (qz.idx === total - 1 ? '查看结果' : '下一题') + '</button></div>';
+    }
+    html += '</div><div class="qnav">' +
+      '<button class="qnavbtn" id="qPrev"' + (qz.idx > 0 ? '' : ' disabled') + '>‹ 上一题</button>' +
+      '<button class="qnavbtn" id="qQuit">退出本轮</button></div>';
     el('quiz').innerHTML = html;
+    if (answered){
+      linkifyTextNodes(el('qask'));
+      var why = el('qwhy'); if (why) linkifyTextNodes(why);
+    }
   }
   function qzAnswer(i){
     var q = qz.questions[qz.idx];
-    if (!q || qz.chosen >= 0) return;
-    qz.chosen = i;
+    if (!q || q.chosen >= 0) return;
+    q.chosen = i;
     var ok = q.options[i].ok;
-    if (ok) qz.right++; else qz.wrong.push({ q: q, chosen: i });
-    var opts = el('qopts').children;
-    for (var k = 0; k < opts.length; k++){
-      opts[k].disabled = true;
-      if (q.options[k].ok) opts[k].classList.add('ok');
-      if (k === i && !ok) opts[k].classList.add('bad', 'shake');
-    }
-    if (!ok){
-      for (var k2 = 0; k2 < opts.length; k2++){
-        var ne = opts[k2].querySelector('.qnote');
-        if (ne) ne.textContent = qNote(q.options[k2], q);
-      }
-    }
-    var pct = Math.round((qz.idx + 1) / qz.questions.length * 100);
-    var bar = el('qbarIn'); if (bar) bar.style.width = pct + '%';
-    var after = el('qafter');
-    after.innerHTML = '<div class="qwhy">' + (ok ? '答对了 ✓ ' : '') + q.why + '</div>' +
-      '<button class="qnext" id="qNext">' + (qz.idx === qz.questions.length - 1 ? '查看结果' : '下一题') + '</button>';
+    if (!ok) wbAdd(q);
+    renderQuizPlay();
   }
   function renderQuizDone(){
     var total = qz.total || qz.questions.length;
-    var pct = total ? Math.round(qz.right / total * 100) : 0;
+    var right = 0, wrongs = [];
+    qz.questions.forEach(function(q){ if (q.chosen >= 0 && q.options[q.chosen].ok) right++; else wrongs.push(q); });
+    qz.right = right;
+    var pct = total ? Math.round(right / total * 100) : 0;
     el('cnt').textContent = '背诵 · 完成';
-    var html = '<div class="qcard qdone"><div class="big">' + pct + '%</div><div class="lbl">答对 ' + qz.right + ' / ' + total + '</div>';
-    if (qz.wrong.length){
-      html += '<div class="qwrong"><h4>错题回顾</h4>' + qz.wrong.map(function(w){
-        var q = w.q, h = HERBS[q.herb];
+    var html = '<div class="qcard qdone"><div class="big">' + pct + '%</div><div class="lbl">答对 ' + right + ' / ' + total + '</div>';
+    if (wrongs.length){
+      html += '<div class="qwrong"><h4>错题回顾</h4>' + wrongs.map(function(q){
+        var h = HERBS[q.herb];
         var corr = q.options.filter(function(o){ return o.ok; })[0];
+        var wk = recKeyOf(q), fv = wbIsFav(wk);
         return '<div class="it"><b>' + esc(h.name) + ' · ' + esc(q.label) + '</b>' +
-               '<span>正确答案：<em>' + esc(corr ? corr.d : '') + '</em></span></div>';
+               '<span>正确答案：<em>' + esc(corr ? corr.d : '') + '</em></span>' +
+               '<button class="qwf' + (fv ? ' on' : '') + '" data-wf="' + esc(wk) + '">' + (fv ? '★ 已收藏' : '☆ 收藏错题') + '</button></div>';
       }).join('') + '</div>';
     } else {
       html += '<div class="qpool" style="margin:12px 0 0">全对，漂亮</div>';
@@ -1850,16 +2096,51 @@
   el('quiz').addEventListener('click', function(e){
     var t = e.target;
     if (!t.closest) return;
+    var ln = t.closest('.ql');
+    if (ln){
+      e.preventDefault();
+      var lno = +ln.getAttribute('data-i');
+      if (!isNaN(lno) && HERBS[lno]) openDetail(lno, 'solo');
+      return;
+    }
+    if (t.closest('#qWbBack')){ qz.wbOpen = false; renderQuiz(); return; }
+    if (t.closest('#qWbClear')){
+      if (wb.length && confirm('清空全部错题记录？')){
+        wb = []; wbf = []; saveArr(WB_KEY, wb); saveArr(WBF_KEY, wbf); renderWrongBook();
+      }
+      return;
+    }
+    var wt = t.closest('[data-wbtab]');
+    if (wt){ qz.wbTab = wt.dataset.wbtab; renderWrongBook(); return; }
+    var wf = t.closest('[data-wf]');
+    if (wf){
+      var wk = wf.dataset.wf, on = wbFav(wk);
+      wf.classList.toggle('on', on);
+      if (wf.classList.contains('qwf')) wf.textContent = on ? '★ 已收藏错题' : '☆ 收藏错题';
+      else wf.textContent = on ? '★' : '☆';
+      if (on) toast('已收藏这道错题'); 
+      return;
+    }
+    var wd = t.closest('[data-wd]');
+    if (wd){ wbDel(wd.dataset.wd); renderWrongBook(); return; }
+    var hl = t.closest('.hlink');
+    if (hl){ var hno = +hl.dataset.i; if (!isNaN(hno) && HERBS[hno]) openDetail(hno, 'solo'); return; }
     var opt = t.closest('.qopt');
-    if (opt && !opt.disabled){ qzAnswer(+opt.dataset.i); return; }
+    if (opt){ qzAnswer(+opt.dataset.i); return; }
+    if (t.closest('#qPrev')){
+      if (qz.idx > 0){ qz.idx--; renderQuizPlay(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      return;
+    }
     if (t.closest('#qNext')){
-      qz.idx++; qz.chosen = -1;
+      var q = qz.questions[qz.idx];
+      if (!q || q.chosen < 0) return;
+      qz.idx++;
       if (qz.idx >= qz.questions.length){ qz.playing = false; qz.finished = true; renderQuiz(); }
-      else renderQuiz();
+      else renderQuizPlay();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    if (t.closest('#qQuit')){ qz.playing = false; qz.finished = false; renderQuiz(); return; }
+    if (t.closest('#qQuit')){ qz.playing = false; qz.finished = false; renderQuiz(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (t.closest('#qStart')){ qzStart(); return; }
     if (t.closest('#qAgain')){ qz.playing = false; qz.finished = false; qzStart(); return; }
     if (t.closest('#qFilter')){ qz.playing = false; qz.finished = false; renderQuiz(); return; }
@@ -1868,7 +2149,11 @@
       var k = chip.dataset.qk, v = chip.dataset.v;
       if (k === 'level'){ if (qz.levels[v]) delete qz.levels[v]; else qz.levels[v] = true; }
       else if (k === 'chap'){ if (qz.chaps[v]) delete qz.chaps[v]; else qz.chaps[v] = true; }
+      else if (k === 'sec'){ if (qz.sections[v]) delete qz.sections[v]; else qz.sections[v] = true; }
       else if (k === 'fav'){ qz.fav = !qz.fav; }
+      else if (k === 'wb'){ qz.wb = !qz.wb; }
+      else if (k === 'wbfav'){ qz.wbfav = !qz.wbfav; }
+      else if (k === 'wbopen'){ qz.wbOpen = true; qz.wbTab = 'all'; renderQuiz(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       renderQuiz(); return;
     }
     var dirb = t.closest('[data-dir]');

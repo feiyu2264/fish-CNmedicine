@@ -26,8 +26,8 @@ import java.net.URL;
  */
 public class AppBridge {
 
-    static final int VERSION_CODE = 13;
-    static final String VERSION_NAME = "1.8.1";
+    static final int VERSION_CODE = 14;
+    static final String VERSION_NAME = "1.8.2";
     static final String VERSION_URL =
             "https://feiyu2264.github.io/fish-CNmedicine/apk/version.json";
 
@@ -77,19 +77,25 @@ public class AppBridge {
         @Override public void run() {
             String result;
             try {
-                URL u = new URL(VERSION_URL);
+                URL u = new URL(VERSION_URL + "?t=" + System.currentTimeMillis());
                 HttpURLConnection c = (HttpURLConnection) u.openConnection();
                 c.setConnectTimeout(8000);
                 c.setReadTimeout(8000);
                 c.setRequestProperty("Cache-Control", "no-cache");
+                c.setRequestProperty("Accept-Encoding", "gzip");
                 InputStream in = c.getInputStream();
+                if ("gzip".equalsIgnoreCase(c.getContentEncoding())) {
+                    in = new java.util.zip.GZIPInputStream(in);
+                }
                 ByteArrayOutputStream bo = new ByteArrayOutputStream();
                 byte[] buf = new byte[4096];
                 int n;
                 while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
                 in.close();
                 c.disconnect();
-                JSONObject o = new JSONObject(bo.toString("UTF-8"));
+                String body = bo.toString("UTF-8");
+                if (body.length() > 0 && body.charAt(0) == '\uFEFF') body = body.substring(1);
+                JSONObject o = new JSONObject(body.trim());
                 result = "{\"versionCode\":" + o.optInt("versionCode", 0)
                         + ",\"versionName\":" + JSONObject.quote(o.optString("versionName", ""))
                         + ",\"url\":" + JSONObject.quote(o.optString("url", ""))

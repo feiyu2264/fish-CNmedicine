@@ -7,7 +7,7 @@
 - GitHub Pages（无第三方徽标，长期）：https://feiyu2264.github.io/fish-CNmedicine/
 - 备用：https://brewpage.app/public/T83a2RaSwm
 
-两个地址都能直接用手机打开。仓库 https://github.com/feiyu2264/fish-CNmedicine 根目录就是站点源码；改完重新打包，把 index.html 覆盖进仓库即可自动重建。GitHub 的 token 存在 `<workspace>\.secrets\github.json`，BrewPage 的 ownerToken 存在 `<workspace>\.secretsrewpage-tcm-site.json`。
+两个地址都能直接用手机打开。仓库 https://github.com/feiyu2264/fish-CNmedicine 根目录就是站点源码；改完重新打包，把 index.html 覆盖进仓库即可自动重建。GitHub 的 token 存在 `<workspace>\.secrets\github.json`，BrewPage 的 ownerToken 存在 `<workspace>\.secrets\\brewpage-tcm-site.json`。
 
 ## 怎么用
 
@@ -29,7 +29,7 @@ node serve.mjs 7020        # http://127.0.0.1:7020
 
 ## 页面能力
 
-- 顶部两个视图：按分类（逐味浏览）/ 区分（药物对比）
+- 顶部五个分区：分类 / 区分 / 定位 / 收藏 / 背诵
 - 顶部搜索：药名、功效、性味、主治一起匹配
 - 等级筛选：全部 / 掌握 / 熟悉 / 了解，带每档数量
 - 区分视图：顶部「区分」里再分「鉴别用药」（58 组，各章【鉴别用药】同/异表）与「章末共性个性」（15 组，章末共性/个性对照表），卡片右上角有来源标签
@@ -107,7 +107,7 @@ python build.py      # herbs.json → site/index.html
 
 ## 版本与更新
 
-当前 1.7.1（versionCode 9）。纯静态离线版，不含任何服务端。网页版顶部「下载 App」和齿轮里都能下载安装包；App 里齿轮显示版本号、每天首次打开自动查一次更新。
+当前 1.8.2（versionCode 14）。纯静态离线版，不含任何服务端。网页版顶部「下载 App」和齿轮里都能下载安装包；App 里齿轮显示版本号、每天首次打开自动查一次更新。
 
 更新流程（每次发包照做）：
 
