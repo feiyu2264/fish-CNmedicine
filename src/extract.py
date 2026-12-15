@@ -503,9 +503,17 @@ CURATED_LOCS = {
     # 应用页单独一行，所在页没有药名，解析器挂不上
     "三七": ["伤科要药", "外伤首选药"],
     # 表格单元格跨行断开
-    "肉桂": ["用治亡阳证的主药"],
-    "鸡血藤": ["为治疗经脉不畅、络脉不和病证的常用药"],
-    "赤石脂": ["为久泻久痢、下痢脓血之常用药物"],
+    "鸡血藤": ["为治疗经脉不畅，络脉不和病证的常用药"],
+    "赤石脂": ["为久泻久痢，下痢脓血之常用药物"],
+    # 2026-12-15 逐条核对原文后的修正（全部照抄原文）
+    "附子": ["用治亡阳证的主药"],              # 第14章 slide34 鉴别用药表 附子格
+    "芡实": ["故为虚、实带下证之常用药物"],    # 第25章 slide108 鉴别表 芡实格
+    "连翘": ["为疮家圣药"],                    # 第9章二 slide15 原文
+    "紫河车": ["为滋补强壮之要药"],            # 第24章一 slide113 同 行
+    "肉桂": ["治命门火衰之要药", "故为脾肾阳虚，寒凝诸痛，气血虚寒等证之要药"],  # 第14章 slide26/27
+    "熟地黄": ["为养血补虚之要药和滋补肝肾之阴的主药"],  # 第24章二 slide52
+    "鸡内金": ["为消食健胃之良药和治疗小儿疳积之要药"],  # 第16章 slide39
+    "鹿茸": ["为滋补强壮之要药"],              # 第24章一 slide113 同 行（同紫河车）
 }
 
 
@@ -730,8 +738,21 @@ def find_locs(slide_texts, key, all_names):
                 if "|" in head or "配伍" in head or "功效" in head or "Effection" in head:
                     continue
                 if not re.match(r"^(尤|亦|故|而|均|皆|又|最|为|系|是|乃|本|该)", head):
-                    if not (len(head) <= 16 and any(a in head for a in aliases)):
+                    if not any(a in head for a in aliases):
                         continue
+                    # 原文完整句：往前补分句，直到句首或带(故/而/凡/诸/均/皆/最/又/为/本/该)的分句开头
+                    start = i
+                    while start > 0:
+                        prev = segs[start - 1].strip(" ：:（()）　|。，、；;")
+                        if not prev:
+                            break
+                        cand = prev + "，" + head
+                        if len(cand) > 40:
+                            break
+                        head = cand
+                        start -= 1
+                        if re.match(r"^(故|而|尤|亦|凡|诸|所|其|均|皆|最|又|为|本品|系|是|乃|本|该)", prev):
+                            break
                 if re.match(r"^(均|皆|都|也|既|最|本|该)", head):
                     start = i
                     while start > 0 and not re.match(r"^(凡|诸|所|其)", head) and i - start < 2:
@@ -912,11 +933,6 @@ def main():
         chapter_slides = []
         for f in fs:
             chapter_slides.extend(slides_by_file[f])
-        for owner, vals in row_locs([b for _, b in chapter_slides], all_names).items():
-            table_locs.setdefault(owner, [])
-            for v in vals:
-                if v not in table_locs[owner]:
-                    table_locs[owner].append(v)
         for owner, vals in table_tail_locs([b for _, b in chapter_slides], all_names).items():
             table_locs.setdefault(owner, [])
             for v in vals:
